@@ -1,0 +1,230 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Editar' if modo == 'editar' else 'Nuevo' }} Vehículo{% endblock %}
+
+{% block content %}
+<div class="d-flex align-items-center gap-2 mb-4">
+    <a href="{{ url_for('vehiculos_lista') }}" class="btn btn-sm btn-outline-secondary">
+        <i class="bi bi-arrow-left"></i>
+    </a>
+    <div>
+        <h2 class="fw-bold text-dark mb-0">
+            {{ 'Editar vehículo' if modo == 'editar' else 'Registrar nuevo vehículo' }}
+        </h2>
+        <p class="text-muted mb-0 small">
+            {% if modo == 'editar' %}
+                Modifique los datos del vehículo. Los cambios quedarán registrados en el historial.
+            {% else %}
+                Complete todos los campos requeridos. Se generará un trámite de registro automáticamente.
+            {% endif %}
+        </p>
+    </div>
+</div>
+
+<form method="post" novalidate>
+<div class="row g-4">
+
+    <!-- ── Columna izquierda ── -->
+    <div class="col-lg-8">
+
+        <!-- Identificación -->
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-white border-bottom py-2">
+                <h6 class="mb-0 fw-semibold">
+                    <i class="bi bi-fingerprint text-primary me-2"></i>Identificación del vehículo
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">VIN <span class="text-danger">*</span></label>
+                        <div class="position-relative vin-counter-wrap" data-vin-counter>
+                            <input type="text" name="vin" value="{{ data.get('vin','') }}"
+                                   class="form-control font-monospace text-uppercase"
+                                   maxlength="17" placeholder="17 caracteres" required
+                                   autocomplete="off" spellcheck="false">
+                            <span class="vin-counter-inline" aria-hidden="true">
+                                <span data-vin-counter-num class="vin-counter-inline-num-muted">0</span><span class="vin-counter-inline-max">/17</span>
+                            </span>
+                        </div>
+                        <div class="form-text">Número de identificación del vehículo (17 caracteres)</div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Tipo de vehículo eléctrico</label>
+                        <select name="electric_vehicle_type" class="form-select">
+                            <option value="">— Seleccione —</option>
+                            {% for tipo in ['Battery Electric Vehicle (BEV)',
+                                            'Plug-in Hybrid Electric Vehicle (PHEV)'] %}
+                            <option value="{{ tipo }}"
+                                {{ 'selected' if data.get('electric_vehicle_type') == tipo }}>
+                                {{ tipo }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold">Marca <span class="text-danger">*</span></label>
+                        <input type="text" name="make" value="{{ data.get('make','') }}"
+                               class="form-control" placeholder="Ej. TESLA" required>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold">Modelo <span class="text-danger">*</span></label>
+                        <input type="text" name="model" value="{{ data.get('model','') }}"
+                               class="form-control" placeholder="Ej. Model 3" required>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold">Año del modelo</label>
+                        <input type="number" name="model_year" value="{{ data.get('model_year','') }}"
+                               class="form-control" min="1990" max="2100" placeholder="Ej. 2023">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold">Autonomía eléctrica (mi)</label>
+                        <input type="number" name="electric_range" value="{{ data.get('electric_range','') }}"
+                               class="form-control" min="0" placeholder="Ej. 358">
+                    </div>
+                    <div class="col-md-8">
+                        <label class="form-label fw-semibold">Empresa eléctrica</label>
+                        <input type="text" name="electric_utility" value="{{ data.get('electric_utility','') }}"
+                               class="form-control" placeholder="Ej. PUGET SOUND ENERGY INC">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Ubicación -->
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-white border-bottom py-2">
+                <h6 class="mb-0 fw-semibold">
+                    <i class="bi bi-geo-alt-fill text-primary me-2"></i>Ubicación
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-5">
+                        <label class="form-label fw-semibold">Ciudad</label>
+                        <input type="text" name="city" value="{{ data.get('city','') }}"
+                               class="form-control" placeholder="Ej. Seattle">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold">Condado</label>
+                        <input type="text" name="county" value="{{ data.get('county','') }}"
+                               class="form-control" placeholder="Ej. King">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label fw-semibold">Estado</label>
+                        <input type="text" name="state" value="{{ data.get('state','') }}"
+                               class="form-control" maxlength="2" placeholder="Ej. WA">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold">Código postal</label>
+                        <input type="text" name="postal_code" value="{{ data.get('postal_code','') }}"
+                               class="form-control" placeholder="Ej. 98101">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold">Distrito legislativo</label>
+                        <input type="number" name="legislative_district"
+                               value="{{ data.get('legislative_district','') }}"
+                               class="form-control" placeholder="Ej. 43">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ── Columna derecha: inspector + acciones ── -->
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-white border-bottom py-2">
+                <h6 class="mb-0 fw-semibold">
+                    <i class="bi bi-person-badge-fill text-primary me-2"></i>Inspector responsable
+                </h6>
+            </div>
+            <div class="card-body">
+                <label class="form-label fw-semibold">
+                    Inspector <span class="text-danger">*</span>
+                </label>
+                <select name="id_inspector" class="form-select" required>
+                    <option value="">— Seleccione inspector —</option>
+                    {% for ins in inspectores %}
+                    <option value="{{ ins.id_inspector }}"
+                            {{ 'selected' if data.get('id_inspector') == ins.id_inspector }}>
+                        {{ ins.apellidos }}, {{ ins.nombres }}
+                    </option>
+                    {% endfor %}
+                </select>
+                <div class="form-text">
+                    {% if modo == 'editar' %}
+                        Inspector que autoriza y registra los cambios.
+                    {% else %}
+                        Inspector que realiza el trámite de registro.
+                    {% endif %}
+                </div>
+
+                <hr class="my-3 opacity-50">
+                <label class="form-label fw-semibold" for="evreg-propietario-buscar">
+                    Propietario
+                </label>
+                <input type="hidden" name="id_propietario" id="evreg-id-propietario"
+                       value="{{ data.get('id_propietario') or '' }}">
+                <script type="application/json" id="evreg-propietario-inicial">{{ propietario_seleccionado | tojson }}</script>
+                <div id="evreg-propietario-selector" class="position-relative">
+                    <div id="evreg-propietario-chip" class="d-none rounded border bg-light px-3 py-2 mb-2 d-flex align-items-center justify-content-between gap-2">
+                        <span id="evreg-propietario-chip-texto" class="small"></span>
+                        <button type="button" id="evreg-propietario-quitar" class="btn btn-sm btn-outline-secondary py-0"
+                                aria-label="Quitar propietario seleccionado">Quitar</button>
+                    </div>
+                    <input type="search" id="evreg-propietario-buscar" class="form-control" autocomplete="off"
+                           spellcheck="false"
+                           placeholder="Buscar por apellidos, nombre o cédula…"
+                           aria-describedby="evreg-propietario-ayuda evreg-propietario-hint"
+                           aria-controls="evreg-propietario-lista" aria-expanded="false" role="combobox">
+                    <p id="evreg-propietario-hint" class="form-text text-muted small mb-1 d-none">Escriba al menos 2 caracteres para buscar.</p>
+                    <div id="evreg-propietario-lista" role="listbox" class="d-none border rounded shadow-sm bg-white position-absolute w-100 mt-1"
+                         style="z-index: 1060; max-height: 260px; overflow-y: auto;"></div>
+                </div>
+                <div class="form-text" id="evreg-propietario-ayuda">
+                    {% if modo == 'editar' %}
+                        Propietario según el último trámite. Si lo cambia, se generará un trámite de <strong>cambio de propietario</strong>.
+                    {% else %}
+                        Se guardará como propietario en el trámite de registro inicial.
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Botones -->
+        <div class="card border-0 shadow-sm">
+            <div class="card-body d-grid gap-2">
+                <button type="submit" class="btn btn-success">
+                    <i class="bi bi-{{ 'floppy-fill' if modo == 'editar' else 'plus-circle-fill' }} me-1"></i>
+                    {{ 'Guardar cambios' if modo == 'editar' else 'Registrar vehículo' }}
+                </button>
+                <a href="{{ url_for('vehiculos_lista') }}" class="btn btn-outline-secondary">
+                    <i class="bi bi-x-circle me-1"></i> Cancelar
+                </a>
+            </div>
+        </div>
+
+        {% if modo == 'editar' %}
+        <div class="alert alert-info mt-3 small">
+            <i class="bi bi-info-circle-fill me-1"></i>
+            Solo se registrarán en el historial los campos que hayan cambiado.
+        </div>
+        {% else %}
+        <div class="alert alert-info mt-3 small">
+            <i class="bi bi-info-circle-fill me-1"></i>
+            Al guardar se generará automáticamente un trámite de <strong>Registro nuevo</strong>
+            con estado <strong>Activo</strong>.
+        </div>
+        {% endif %}
+    </div>
+
+</div>
+</form>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/vin-counter.js') }}"></script>
+<script src="{{ url_for('static', filename='js/propietario-selector-vehiculo.js') }}"
+        data-buscar-url="{{ url_for('api_propietarios_buscar') }}"></script>
+{% endblock %}

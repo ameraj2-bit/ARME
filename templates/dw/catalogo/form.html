@@ -1,0 +1,80 @@
+{% extends "dw/base_dw.html" %}
+{% block title %}{{ meta.title }} · Catálogo{% endblock %}
+{% block content %}
+<div class="mb-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb mb-2 small">
+            <li class="breadcrumb-item"><a href="{{ url_for('catalogo_index') }}">Catálogo</a></li>
+            <li class="breadcrumb-item"><a href="{{ url_for('catalog_lista', slug=slug) }}">{{ meta.title }}</a></li>
+            <li class="breadcrumb-item active">{{ 'Nuevo' if modo == 'nuevo' else 'Editar' }}</li>
+        </ol>
+    </nav>
+    <div class="d-flex flex-wrap align-items-start gap-3">
+        <div class="header-icon flex-shrink-0" style="width:48px;height:48px;border-radius:0.5rem;background:rgba(40,167,69,0.15);color:#28a745;display:flex;align-items:center;justify-content:center;font-size:1.35rem;">
+            <i class="bi {{ meta.icon }}"></i>
+        </div>
+        <div>
+            <h1 class="dw-page-title h4 mb-1">{{ meta.title }}</h1>
+            <p class="text-muted small mb-0">
+                {% if modo == 'nuevo' %}
+                Nuevo registro — el ID se asigna al guardar
+                {% else %}
+                Editando registro <span class="badge bg-secondary">#{{ pk_val }}</span>
+                {% endif %}
+            </p>
+        </div>
+    </div>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-lg-8 col-xl-7">
+        <div class="card border-0 shadow-sm dw-form-card">
+            <div class="card-header bg-white border-bottom py-3">
+                <h2 class="h6 mb-0 fw-semibold text-dark">
+                    <i class="bi bi-pencil-square me-2 text-success"></i>Datos del registro
+                </h2>
+            </div>
+            <div class="card-body p-4">
+                <form method="post" class="needs-validation">
+                    {% for name, label, ftype, required in dw_fields_for_form(meta, modo) %}
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold text-secondary small text-uppercase" for="f_{{ name }}" style="letter-spacing:0.03em;">
+                            {{ label }}{% if required %} <span class="text-danger">*</span>{% endif %}
+                        </label>
+                        {% if ftype == 'pk' %}
+                        <input type="text" class="form-control bg-light" id="f_{{ name }}"
+                               value="{{ data.get(name, pk_val) }}" readonly>
+                        {% elif ftype == 'fk_marca' %}
+                        <select class="form-select form-select-lg" id="f_{{ name }}" name="{{ name }}" {% if required %}required{% endif %}>
+                            <option value="">— Seleccione marca —</option>
+                            {% for m in marcas %}
+                            <option value="{{ m.id_marca }}"
+                                {% if data.get(name) == m.id_marca %}selected{% endif %}>
+                                {{ m.nombre }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                        {% elif ftype == 'number' %}
+                        <input type="number" class="form-control form-control-lg" id="f_{{ name }}" name="{{ name }}"
+                               value="{{ data.get(name, '') if data.get(name) is not none else '' }}"
+                               {% if required %}required{% endif %}>
+                        {% else %}
+                        <input type="text" class="form-control form-control-lg" id="f_{{ name }}" name="{{ name }}"
+                               value="{{ data.get(name) or '' }}" {% if required %}required{% endif %}>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                    <div class="d-flex flex-wrap gap-2 pt-3 mt-2 border-top">
+                        <button type="submit" class="btn btn-vs-primary px-4">
+                            <i class="bi bi-check-lg me-1"></i> Guardar
+                        </button>
+                        <a href="{{ url_for('catalog_lista', slug=slug) }}" class="btn btn-outline-secondary px-4">
+                            <i class="bi bi-x-lg me-1"></i> Cancelar
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

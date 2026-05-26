@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+{% block title %}Cambio de propietario{% endblock %}
+
+{% block content %}
+<div class="d-flex align-items-center gap-2 mb-4">
+    <a href="{{ url_for('propietarios_detalle', id_propietario=propietario.id_propietario) }}"
+       class="btn btn-sm btn-outline-secondary">
+        <i class="bi bi-arrow-left"></i>
+    </a>
+    <div>
+        <h2 class="fw-bold text-dark mb-0">Cambio de propietario</h2>
+        <p class="text-muted mb-0 small">
+            Asigne un vehículo a
+            <strong>{{ propietario.nombres }} {{ propietario.apellidos }}</strong>
+        </p>
+    </div>
+</div>
+
+<div class="row g-4">
+
+    <!-- Panel propietario destino -->
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm border-start border-4 border-warning">
+            <div class="card-header bg-white border-bottom py-2">
+                <h6 class="mb-0 fw-semibold">
+                    <i class="bi bi-person-check-fill text-warning me-2"></i>Nuevo propietario
+                </h6>
+            </div>
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-5 text-muted small">Cédula</dt>
+                    <dd class="col-7 font-monospace">{{ propietario.cedula }}</dd>
+                    <dt class="col-5 text-muted small">Nombres</dt>
+                    <dd class="col-7 fw-semibold">{{ propietario.nombres }}</dd>
+                    <dt class="col-5 text-muted small">Apellidos</dt>
+                    <dd class="col-7 fw-semibold">{{ propietario.apellidos }}</dd>
+                    <dt class="col-5 text-muted small">Teléfono</dt>
+                    <dd class="col-7">{{ propietario.telefono or '—' }}</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+
+    <!-- Panel búsqueda y confirmación -->
+    <div class="col-lg-8">
+
+        <!-- Paso 1: buscar vehículo por VIN -->
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-white border-bottom py-2">
+                <h6 class="mb-0 fw-semibold">
+                    <i class="bi bi-search text-primary me-2"></i>
+                    Paso 1 — Buscar vehículo por VIN
+                </h6>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    <input type="hidden" name="accion" value="buscar">
+                    <div class="d-flex gap-2 align-items-start flex-wrap">
+                        <div class="flex-grow-1 position-relative vin-counter-wrap" data-vin-counter
+                             style="min-width: 200px; max-width: 320px;">
+                            <input type="text" name="vin" value="{{ vin_buscado }}"
+                                   class="form-control font-monospace text-uppercase"
+                                   placeholder="Ingrese el VIN del vehículo…"
+                                   maxlength="17"
+                                   autocomplete="off" spellcheck="false">
+                            <span class="vin-counter-inline" aria-hidden="true">
+                                <span data-vin-counter-num class="vin-counter-inline-num-muted">0</span><span class="vin-counter-inline-max">/17</span>
+                            </span>
+                        </div>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-search me-1"></i> Buscar
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Resultado de búsqueda -->
+        {% if vehiculo_encontrado %}
+        <div class="card border-0 shadow-sm border-start border-4 border-success mb-4">
+            <div class="card-header bg-white border-bottom py-2">
+                <h6 class="mb-0 fw-semibold text-success">
+                    <i class="bi bi-check-circle-fill me-2"></i>
+                    Paso 2 — Vehículo encontrado
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="row g-2 mb-3">
+                    <div class="col-sm-6">
+                        <div class="text-muted small">VIN</div>
+                        <div class="fw-bold font-monospace">{{ vehiculo_encontrado.vin }}</div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="text-muted small">Marca / Modelo</div>
+                        <div class="fw-bold">
+                            {{ vehiculo_encontrado.make }} {{ vehiculo_encontrado.model }}
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="text-muted small">Año</div>
+                        <div>{{ vehiculo_encontrado.model_year or '—' }}</div>
+                    </div>
+                </div>
+
+                <form method="post">
+                    <input type="hidden" name="accion"  value="confirmar">
+                    <input type="hidden" name="id_ev"   value="{{ vehiculo_encontrado.id_ev }}">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">
+                            Inspector que autoriza <span class="text-danger">*</span>
+                        </label>
+                        <select name="id_inspector" class="form-select" required>
+                            <option value="">— Seleccione inspector —</option>
+                            {% for ins in inspectores %}
+                            <option value="{{ ins.id_inspector }}">
+                                {{ ins.apellidos }}, {{ ins.nombres }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="alert alert-warning small py-2">
+                        <i class="bi bi-info-circle-fill me-1"></i>
+                        Se generará un trámite de <strong>Cambio de propietario</strong>
+                        con estado <strong>Activo</strong>.
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-warning">
+                            <i class="bi bi-arrow-left-right me-1"></i> Confirmar cambio
+                        </button>
+                        <a href="{{ url_for('propietarios_cambio', id_propietario=propietario.id_propietario) }}"
+                           class="btn btn-outline-secondary">
+                            <i class="bi bi-x-circle me-1"></i> Cancelar
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+        {% elif vin_buscado %}
+        <div class="alert alert-danger">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>
+            No se encontró ningún vehículo con VIN <strong>{{ vin_buscado }}</strong>.
+        </div>
+        {% endif %}
+
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/vin-counter.js') }}"></script>
+{% endblock %}

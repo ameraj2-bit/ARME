@@ -1,0 +1,26 @@
+# MonetDB para VoltService (indicaciones 3–5)
+# Levantar:  docker compose -f docker-compose.monetdb.yml up -d
+# Parar:     docker compose -f docker-compose.monetdb.yml down
+#
+# Conexión desde Python (.env):
+#   MONETDB_HOST=localhost
+#   MONETDB_PORT=50000
+#   MONETDB_DATABASE=ev_reg_dw
+#   MONETDB_USER=monetdb
+#   MONETDB_PASSWORD=monetdb
+
+services:
+  monetdb:
+    image: monetdb/monetdb:latest
+    container_name: voltservice-monetdb
+    ports:
+      - "50000:50000"
+    environment:
+      MONETDB_DATABASE: ev_reg_dw
+      MONETDB_USER: monetdb
+      MONETDB_PASSWORD: monetdb
+    volumes:
+      - monetdb_data:/var/lib/monetdb
+
+volumes:
+  monetdb_data:

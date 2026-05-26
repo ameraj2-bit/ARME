@@ -1,0 +1,199 @@
+{% extends "arme/base_dw.html" %}
+{% block title %}VIN {{ detail_rows[1].value if detail_rows|length > 1 else id_fact }} — ARME{% endblock %}
+{% block content %}
+<div class="mb-4 d-flex flex-wrap justify-content-between gap-2">
+    <div>
+        <a href="{{ url_for('vehiculos.index', vin=vin_busqueda) if vin_busqueda else url_for('vehiculos.index') }}"
+           class="btn btn-sm btn-outline-secondary mb-2"><i class="bi bi-arrow-left"></i> Volver</a>
+        <h1 class="dw-page-title h4 mb-0">Ficha del vehículo</h1>
+        <span class="badge {% if origen == 'manual' %}bg-warning text-dark{% elif origen == 'sintetico' %}bg-info{% else %}bg-primary{% endif %}">origen: {{ origen }}</span>
+    </div>
+    <a href="{{ url_for('fact_detalle', slug='flota', pk_val=id_fact, vin=vin_busqueda, from_modulo='vehiculos') }}"
+       class="btn btn-sm btn-outline-secondary align-self-start">Ver en DW</a>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card dw-form-card">
+            <div class="card-header py-2 fw-semibold">Padrón DOL</div>
+            <div class="card-body">
+                <dl class="row mb-0 small">
+                    {% for row in detail_rows %}
+                    <dt class="col-sm-5 text-muted">{{ row.label }}</dt>
+                    <dd class="col-sm-7">{{ row.value }}</dd>
+                    {% endfor %}
+                </dl>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="card dw-form-card">
+            <div class="card-header py-2 fw-semibold">Propietario</div>
+            <div class="card-body">
+                {% if propietario %}
+                <p class="mb-1 fw-semibold">{{ propietario.nombres }} {{ propietario.apellidos }}</p>
+                <p class="small text-muted mb-2 font-monospace">{{ propietario.cedula }}</p>
+                <a href="{{ url_for('propietarios.detalle', id_propietario=propietario.id_propietario) }}" class="btn btn-sm btn-outline-primary">Ver propietario</a>
+                {% else %}
+                <p class="text-muted small mb-3">Sin propietario en el trámite operativo. Busque uno existente o registre uno nuevo.</p>
+                <form method="post" action="{{ url_for('vehiculos.asignar_propietario', id_fact=id_fact) }}"
+                      class="mb-3" id="formVincularPropietario">
+                    <input type="hidden" name="vin_busqueda" value="{{ vin_busqueda }}">
+                    <input type="hidden" name="vin_flota" value="{{ vin_flota }}">
+                    <input type="hidden" name="id_propietario" id="id_propietario" value="">
+
+                    <label class="form-label small fw-semibold" for="propietario_buscar">Buscar propietario</label>
+                    <div class="input-group input-group-sm mb-1">
+                        <span class="input-group-text bg-white"><i class="bi bi-search text-muted"></i></span>
+                        <input type="search" class="form-control" id="propietario_buscar"
+                               placeholder="Nombre, apellido o cédula (mín. 2 letras)"
+                               autocomplete="off" aria-autocomplete="list"
+                               aria-controls="propietario_resultados">
+                    </div>
+                    <p class="text-muted small mb-2" id="propietario_ayuda">Escriba para filtrar entre los propietarios registrados.</p>
+
+                    <div id="propietario_resultados" class="list-group list-group-flush border rounded mb-2 propietario-picker-results d-none"
+                         role="listbox"></div>
+
+                    <div id="propietario_seleccionado" class="alert alert-light border small py-2 mb-2 d-none">
+                        <div class="d-flex justify-content-between align-items-start gap-2">
+                            <span id="propietario_seleccionado_label" class="fw-semibold"></span>
+                            <button type="button" class="btn btn-sm btn-link p-0" id="propietario_quitar">Cambiar</button>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-sm btn-primary w-100" id="btnVincularPropietario" disabled>
+                        <i class="bi bi-link-45deg me-1"></i> Vincular propietario
+                    </button>
+                </form>
+                <p class="small text-muted text-center mb-2">o</p>
+                <a href="{{ url_for('propietarios.nuevo', vincular_id_fact=id_fact, vincular_vin=vin_flota or vin_busqueda, next=url_for('vehiculos.detalle', id_fact=id_fact, vin=vin_busqueda)) }}"
+                   class="btn btn-sm btn-success w-100">
+                    <i class="bi bi-person-plus me-1"></i> Registrar nuevo propietario
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_head %}
+<style>
+.propietario-picker-results { max-height: 220px; overflow-y: auto; }
+.propietario-picker-results .list-group-item { cursor: pointer; font-size: 0.875rem; }
+.propietario-picker-results .list-group-item:hover,
+.propietario-picker-results .list-group-item.active { background-color: #e8f4fc; }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+{% if not propietario %}
+<script>
+(function () {
+    const apiUrl = {{ propietarios_api_url|tojson }};
+    const input = document.getElementById('propietario_buscar');
+    const results = document.getElementById('propietario_resultados');
+    const ayuda = document.getElementById('propietario_ayuda');
+    const hidden = document.getElementById('id_propietario');
+    const seleccionado = document.getElementById('propietario_seleccionado');
+    const seleccionadoLabel = document.getElementById('propietario_seleccionado_label');
+    const btnQuitar = document.getElementById('propietario_quitar');
+    const btnVincular = document.getElementById('btnVincularPropietario');
+    const form = document.getElementById('formVincularPropietario');
+    let debounceTimer = null;
+    let abortCtrl = null;
+
+    function limpiarSeleccion() {
+        hidden.value = '';
+        seleccionado.classList.add('d-none');
+        input.classList.remove('d-none');
+        input.disabled = false;
+        btnVincular.disabled = true;
+    }
+
+    function elegir(item) {
+        hidden.value = String(item.id_propietario);
+        seleccionadoLabel.textContent = item.label;
+        seleccionado.classList.remove('d-none');
+        results.classList.add('d-none');
+        results.innerHTML = '';
+        input.value = '';
+        input.classList.add('d-none');
+        ayuda.textContent = 'Propietario listo para vincular.';
+        btnVincular.disabled = false;
+    }
+
+    function renderItems(items) {
+        results.innerHTML = '';
+        if (!items.length) {
+            results.innerHTML = '<div class="list-group-item text-muted small">Sin coincidencias.</div>';
+            results.classList.remove('d-none');
+            return;
+        }
+        items.forEach(function (item) {
+            const el = document.createElement('button');
+            el.type = 'button';
+            el.className = 'list-group-item list-group-item-action';
+            el.setAttribute('role', 'option');
+            el.textContent = item.label;
+            el.addEventListener('click', function () { elegir(item); });
+            results.appendChild(el);
+        });
+        results.classList.remove('d-none');
+    }
+
+    function buscar() {
+        const q = input.value.trim();
+        if (q.length < 2) {
+            results.classList.add('d-none');
+            results.innerHTML = '';
+            ayuda.textContent = 'Escriba al menos 2 caracteres para buscar.';
+            return;
+        }
+        ayuda.textContent = 'Buscando…';
+        if (abortCtrl) abortCtrl.abort();
+        abortCtrl = new AbortController();
+        fetch(apiUrl + '?q=' + encodeURIComponent(q) + '&limit=40', { signal: abortCtrl.signal })
+            .then(function (r) { return r.json(); })
+            .then(function (data) {
+                if (data.error) {
+                    ayuda.textContent = 'Error: ' + data.error;
+                    return;
+                }
+                ayuda.textContent = data.items.length
+                    ? 'Seleccione un propietario de la lista.'
+                    : 'Sin coincidencias; pruebe otro término o registre uno nuevo.';
+                renderItems(data.items || []);
+            })
+            .catch(function (err) {
+                if (err.name !== 'AbortError') {
+                    ayuda.textContent = 'Error al buscar propietarios.';
+                }
+            });
+    }
+
+    input.addEventListener('input', function () {
+        clearTimeout(debounceTimer);
+        debounceTimer = setTimeout(buscar, 320);
+    });
+
+    btnQuitar.addEventListener('click', function () {
+        limpiarSeleccion();
+        ayuda.textContent = 'Escriba para filtrar entre los propietarios registrados.';
+        input.focus();
+    });
+
+    form.addEventListener('submit', function (e) {
+        if (!hidden.value) {
+            e.preventDefault();
+            ayuda.textContent = 'Debe seleccionar un propietario de los resultados.';
+            input.focus();
+        }
+    });
+
+    limpiarSeleccion();
+})();
+</script>
+{% endif %}
+{% endblock %}

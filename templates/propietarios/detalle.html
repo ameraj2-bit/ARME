@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+{% block title %}{{ propietario.nombres }} {{ propietario.apellidos }}{% endblock %}
+
+{% block content %}
+<div class="d-flex align-items-center gap-2 mb-4">
+    <a href="{{ url_for('propietarios_lista') }}" class="btn btn-sm btn-outline-secondary">
+        <i class="bi bi-arrow-left"></i>
+    </a>
+    <div class="flex-grow-1">
+        <h2 class="fw-bold text-dark mb-0">
+            {{ propietario.nombres }} {{ propietario.apellidos }}
+        </h2>
+        <p class="text-muted mb-0 small">Detalle del propietario</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{{ url_for('propietarios_cambio', id_propietario=propietario.id_propietario) }}"
+           class="btn btn-warning">
+            <i class="bi bi-arrow-left-right me-1"></i> Cambio de propietario
+        </a>
+        <a href="{{ url_for('propietarios_editar', id_propietario=propietario.id_propietario) }}"
+           class="btn btn-outline-primary">
+            <i class="bi bi-pencil-fill me-1"></i> Editar
+        </a>
+    </div>
+</div>
+
+<div class="row g-4">
+
+    <!-- Datos del propietario -->
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white border-bottom py-2">
+                <h6 class="mb-0 fw-semibold">
+                    <i class="bi bi-person-circle text-primary me-2"></i>Información personal
+                </h6>
+            </div>
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-5 text-muted small">Cédula</dt>
+                    <dd class="col-7">
+                        <span class="badge bg-secondary bg-opacity-10 text-secondary font-monospace">
+                            {{ propietario.cedula }}
+                        </span>
+                    </dd>
+
+                    <dt class="col-5 text-muted small">Nombres</dt>
+                    <dd class="col-7 fw-semibold">{{ propietario.nombres }}</dd>
+
+                    <dt class="col-5 text-muted small">Apellidos</dt>
+                    <dd class="col-7 fw-semibold">{{ propietario.apellidos }}</dd>
+
+                    <dt class="col-5 text-muted small">Email</dt>
+                    <dd class="col-7">
+                        {% if propietario.email %}
+                            <a href="mailto:{{ propietario.email }}" class="text-decoration-none small">
+                                {{ propietario.email }}
+                            </a>
+                        {% else %}
+                            <span class="text-muted">—</span>
+                        {% endif %}
+                    </dd>
+
+                    <dt class="col-5 text-muted small">Teléfono</dt>
+                    <dd class="col-7">{{ propietario.telefono or '—' }}</dd>
+
+                    <dt class="col-5 text-muted small">Dirección</dt>
+                    <dd class="col-7 small">{{ propietario.direccion or '—' }}</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+
+    <!-- Vehículos vinculados -->
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white border-bottom py-2 d-flex align-items-center justify-content-between">
+                <h6 class="mb-0 fw-semibold">
+                    <i class="bi bi-car-front-fill text-primary me-2"></i>
+                    Vehículos vinculados
+                    <span class="badge bg-primary ms-1">{{ vehiculos | length }}</span>
+                </h6>
+                <a href="{{ url_for('propietarios_cambio', id_propietario=propietario.id_propietario) }}"
+                   class="btn btn-sm btn-warning">
+                    <i class="bi bi-plus-circle me-1"></i> Asignar vehículo
+                </a>
+            </div>
+            <div class="card-body p-0">
+                {% if vehiculos %}
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="ps-3">VIN</th>
+                                <th>Marca / Modelo</th>
+                                <th>Año</th>
+                                <th>Tipo</th>
+                                <th>Ciudad</th>
+                                <th>Último trámite</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for v in vehiculos %}
+                            <tr>
+                                <td class="ps-3">
+                                    <span class="badge bg-primary bg-opacity-10 text-primary font-monospace">
+                                        {{ v.vin }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="fw-semibold">{{ v.make }}</span>
+                                    <span class="text-muted">{{ v.model }}</span>
+                                </td>
+                                <td>{{ v.model_year or '—' }}</td>
+                                <td>
+                                    <span class="badge
+                                        {% if 'BEV' in (v.electric_vehicle_type or '') %}bg-success
+                                        {% else %}bg-info text-dark{% endif %} small">
+                                        {{ v.electric_vehicle_type or '—' }}
+                                    </span>
+                                </td>
+                                <td>{{ v.city or '—' }}, {{ v.state or '' }}</td>
+                                <td class="small text-muted">
+                                    {% if v.ultima_fecha %}
+                                        {{ v.ultima_fecha.strftime('%d/%m/%Y') }}
+                                        <br><span class="text-dark">{{ v.ultimo_tramite }}</span>
+                                    {% else %}—{% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center text-muted py-5">
+                    <i class="bi bi-car-front fs-2 d-block mb-2"></i>
+                    Este propietario no tiene vehículos vinculados aún.
+                    <div class="mt-2">
+                        <a href="{{ url_for('propietarios_cambio', id_propietario=propietario.id_propietario) }}"
+                           class="btn btn-sm btn-warning">
+                            <i class="bi bi-arrow-left-right me-1"></i> Asignar vehículo
+                        </a>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

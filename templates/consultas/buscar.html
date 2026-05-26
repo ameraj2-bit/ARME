@@ -1,0 +1,376 @@
+{% extends "base.html" %}
+{% block title %}Consultas por VIN{% endblock %}
+
+{% block content %}
+<div class="consultas-page ev-module-page px-2 px-lg-0 pb-4">
+
+    {% if busqueda_realizada %}
+    <div class="d-flex align-items-center gap-2 mb-3">
+        <a href="{{ url_for('consultas_buscar') }}"
+           class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-2"
+           title="Volver al inicio de Consultas sin resultados">
+            <i class="bi bi-arrow-left" aria-hidden="true"></i>
+            Inicio Consultas
+        </a>
+    </div>
+    {% endif %}
+
+    <!-- Encabezado -->
+    <div class="consultas-head card border-0 shadow-sm mb-4 overflow-hidden">
+        <div class="consultas-head-inner">
+            <div class="d-flex flex-wrap align-items-start gap-3">
+                <div class="consultas-head-icon" aria-hidden="true">
+                    <i class="bi bi-search-heart"></i>
+                </div>
+                <div class="flex-grow-1 min-w-0">
+                    <p class="consultas-head-eyebrow mb-2">Consulta integral</p>
+                    <h2 class="h3 fw-bold text-dark mb-2 mb-md-3">Consultas por VIN</h2>
+                    <p class="text-muted mb-0 consultas-head-lead">
+                        Introduzca el número VIN para ver datos del vehículo, titular vigente según último trámite,
+                        historial de trámites y modificaciones registradas.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Búsqueda -->
+    <div class="card consultas-search-card border-0 shadow-sm mb-4">
+        <div class="card-body p-3">
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+                <h3 class="h6 fw-semibold text-dark mb-0">
+                    <i class="bi bi-upc-scan text-primary me-2"></i>Buscar vehículo
+                </h3>
+                {% if busqueda_realizada and vin_busqueda %}
+                <span class="badge rounded-pill consultas-chip">
+                    Última búsqueda: <span class="font-monospace ms-1">{{ vin_busqueda }}</span>
+                </span>
+                {% endif %}
+            </div>
+
+            <form method="get" action="{{ url_for('consultas_buscar') }}" class="consultas-search-form">
+                <label for="vin" class="form-label fw-semibold small mb-1">VIN <span class="text-danger">*</span></label>
+                <div class="d-flex flex-wrap align-items-center gap-2 consultas-search-control-row">
+                    <div class="consultas-vin-input-wrap flex-grow-1 position-relative vin-counter-wrap" data-vin-counter>
+                        <input type="text" name="vin" id="vin" value="{{ vin_busqueda }}"
+                               class="form-control form-control-sm font-monospace text-uppercase"
+                               maxlength="17" placeholder="17 caracteres alfanuméricos" autocomplete="off" spellcheck="false">
+                        <span class="vin-counter-inline" aria-hidden="true">
+                            <span data-vin-counter-num class="vin-counter-inline-num-muted">0</span><span class="vin-counter-inline-max">/17</span>
+                        </span>
+                    </div>
+                    <div class="d-flex flex-wrap gap-2 align-items-center flex-shrink-0">
+                        <button type="submit" class="btn btn-primary btn-sm">
+                            <i class="bi bi-search me-1"></i> Buscar
+                        </button>
+                        {% if busqueda_realizada %}
+                        <a href="{{ url_for('consultas_buscar') }}" class="btn btn-outline-secondary btn-sm">
+                            <i class="bi bi-arrow-counterclockwise me-1"></i> Limpiar
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="form-text mt-1 mb-0">El VIN identifica de forma única al vehículo (sin espacios ni guiones).</div>
+            </form>
+        </div>
+    </div>
+
+    {% if busqueda_realizada and vehiculo %}
+
+    <!-- Atajos a secciones -->
+    <nav class="consultas-jump rounded-3 border bg-white px-3 py-2 mb-4 shadow-sm" aria-label="Ir a sección del resultado">
+        <span class="consultas-jump-label text-muted small fw-semibold me-2 d-none d-sm-inline">Ir a:</span>
+        <div class="consultas-jump-scroll d-flex flex-wrap gap-2">
+            <a class="consultas-jump-link" href="#consultas-seccion-vehiculo"><i class="bi bi-car-front-fill me-1"></i>Vehículo</a>
+            <a class="consultas-jump-link" href="#consultas-seccion-propietario"><i class="bi bi-person-badge me-1"></i>Propietario</a>
+            <a class="consultas-jump-link" href="#consultas-seccion-tramites"><i class="bi bi-file-earmark-text me-1"></i>Trámites</a>
+            <a class="consultas-jump-link" href="#consultas-seccion-cambios"><i class="bi bi-clock-history me-1"></i>Cambios</a>
+        </div>
+    </nav>
+
+    <div class="row g-4 align-items-start">
+        <div class="col-12">
+
+            <!-- 1. Vehículo -->
+            <section id="consultas-seccion-vehiculo" class="card consultas-section border-0 shadow-sm mb-4">
+                <header class="consultas-section-header card-header border-0">
+                    <div class="d-flex align-items-start gap-3">
+                        <div class="consultas-section-icon text-primary bg-primary bg-opacity-10" aria-hidden="true">
+                            <i class="bi bi-car-front-fill"></i>
+                        </div>
+                        <div class="flex-grow-1 min-w-0">
+                            <h3 class="h5 fw-semibold text-dark mb-1">Datos del vehículo</h3>
+                            <p class="text-muted small mb-0">Identificación técnica y ubicación asociada al registro.</p>
+                        </div>
+                    </div>
+                </header>
+                <div class="card-body pt-3 pt-lg-4">
+                    <div class="row g-3">
+                        <div class="col-md-6 col-xl-4">
+                            <div class="consultas-kv h-100">
+                                <div class="consultas-kv-label">VIN</div>
+                                <div class="consultas-kv-value">
+                                    <span class="badge rounded-pill bg-primary bg-opacity-10 text-primary font-monospace">{{ vehiculo.vin }}</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 col-xl-4">
+                            <div class="consultas-kv h-100">
+                                <div class="consultas-kv-label">Marca / modelo</div>
+                                <div class="consultas-kv-value">
+                                    <span class="fw-semibold">{{ vehiculo.make }}</span>
+                                    {% if vehiculo.model %}<span class="text-muted"> · {{ vehiculo.model }}</span>{% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 col-xl-4">
+                            <div class="consultas-kv h-100">
+                                <div class="consultas-kv-label">Año del modelo</div>
+                                <div class="consultas-kv-value">{{ vehiculo.model_year or '—' }}</div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 col-xl-4">
+                            <div class="consultas-kv h-100">
+                                <div class="consultas-kv-label">Tipo eléctrico</div>
+                                <div class="consultas-kv-value">{{ vehiculo.electric_vehicle_type or '—' }}</div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 col-xl-4">
+                            <div class="consultas-kv h-100">
+                                <div class="consultas-kv-label">Autonomía</div>
+                                <div class="consultas-kv-value">
+                                    {% if vehiculo.electric_range is not none %}
+                                        {{ vehiculo.electric_range }} mi
+                                    {% else %}
+                                        —
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 col-xl-4">
+                            <div class="consultas-kv h-100">
+                                <div class="consultas-kv-label">Empresa eléctrica</div>
+                                <div class="consultas-kv-value">{{ vehiculo.electric_utility or '—' }}</div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 col-xl-4">
+                            <div class="consultas-kv h-100">
+                                <div class="consultas-kv-label">Ciudad</div>
+                                <div class="consultas-kv-value">{{ vehiculo.city or '—' }}</div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 col-xl-4">
+                            <div class="consultas-kv h-100">
+                                <div class="consultas-kv-label">Condado</div>
+                                <div class="consultas-kv-value">{{ vehiculo.county or '—' }}</div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 col-xl-4">
+                            <div class="consultas-kv h-100">
+                                <div class="consultas-kv-label">Estado · código postal</div>
+                                <div class="consultas-kv-value">
+                                    {% if vehiculo.state or vehiculo.postal_code %}
+                                        {{ vehiculo.state or '—' }}{% if vehiculo.postal_code %} · {{ vehiculo.postal_code }}{% endif %}
+                                    {% else %}
+                                        —
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 col-xl-4">
+                            <div class="consultas-kv h-100">
+                                <div class="consultas-kv-label">Distrito legislativo</div>
+                                <div class="consultas-kv-value">{{ vehiculo.legislative_district or '—' }}</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 2. Propietario -->
+            <section id="consultas-seccion-propietario" class="card consultas-section border-0 shadow-sm mb-4">
+                <header class="consultas-section-header card-header border-0">
+                    <div class="d-flex align-items-start gap-3">
+                        <div class="consultas-section-icon text-primary bg-primary bg-opacity-10" aria-hidden="true">
+                            <i class="bi bi-person-badge"></i>
+                        </div>
+                        <div class="flex-grow-1 min-w-0">
+                            <h3 class="h5 fw-semibold text-dark mb-1">Propietario actual</h3>
+                            <p class="text-muted small mb-0">Según el trámite más reciente vinculado a este vehículo.</p>
+                        </div>
+                    </div>
+                </header>
+                <div class="card-body pt-3 pt-lg-4">
+                    {% if propietario and propietario.id_propietario %}
+                    <div class="row g-3">
+                        <div class="col-md-12 col-lg-6">
+                            <div class="consultas-kv h-100">
+                                <div class="consultas-kv-label">Nombre completo</div>
+                                <div class="consultas-kv-value fw-semibold">{{ propietario.nombres }} {{ propietario.apellidos }}</div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 col-lg-3">
+                            <div class="consultas-kv h-100">
+                                <div class="consultas-kv-label">Cédula</div>
+                                <div class="consultas-kv-value">{{ propietario.cedula or '—' }}</div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 col-lg-3">
+                            <div class="consultas-kv h-100">
+                                <div class="consultas-kv-label">Teléfono</div>
+                                <div class="consultas-kv-value">{{ propietario.telefono or '—' }}</div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="consultas-kv h-100">
+                                <div class="consultas-kv-label">Correo electrónico</div>
+                                <div class="consultas-kv-value text-break">{{ propietario.email or '—' }}</div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="consultas-kv h-100">
+                                <div class="consultas-kv-label">ID en sistema</div>
+                                <div class="consultas-kv-value"><code class="consultas-code">{{ propietario.id_propietario }}</code></div>
+                            </div>
+                        </div>
+                    </div>
+                    {% else %}
+                    <div class="consultas-empty-inline text-center py-4 px-3 rounded-3 border border-dashed bg-light">
+                        <i class="bi bi-person-x text-muted d-block mb-2 fs-2 opacity-50"></i>
+                        <p class="text-muted mb-0">No hay propietario asociado en el registro actual.</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </section>
+
+            <!-- 3. Trámites -->
+            <section id="consultas-seccion-tramites" class="card consultas-section border-0 shadow-sm mb-4">
+                <header class="consultas-section-header card-header border-0">
+                    <div class="d-flex flex-wrap align-items-start justify-content-between gap-3">
+                        <div class="d-flex align-items-start gap-3">
+                            <div class="consultas-section-icon text-primary bg-primary bg-opacity-10" aria-hidden="true">
+                                <i class="bi bi-file-earmark-text-fill"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <h3 class="h5 fw-semibold text-dark mb-1">Historial de trámites</h3>
+                                <p class="text-muted small mb-0">Registro cronológico de gestiones sobre el vehículo.</p>
+                            </div>
+                        </div>
+                        {% if tramites %}
+                        <span class="badge consultas-count-pill align-self-center">{{ tramites|length }} trámite{% if tramites|length != 1 %}s{% endif %}</span>
+                        {% endif %}
+                    </div>
+                </header>
+                <div class="card-body p-0">
+                    {% if tramites %}
+                    <div class="catalog-data border-0 rounded-0 border-top">
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0 catalog-table">
+                                <thead>
+                                    <tr>
+                                        <th class="ps-4">#</th>
+                                        <th>Fecha</th>
+                                        <th>Tipo de trámite</th>
+                                        <th>Inspector</th>
+                                        <th>Estado del vehículo</th>
+                                        <th class="text-center pe-4">Acción</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for t in tramites %}
+                                    <tr>
+                                        <td class="ps-4 text-muted small font-monospace">{{ t.id_tramite }}</td>
+                                        <td class="text-nowrap">
+                                            {{ t.fecha_tramite.strftime('%d/%m/%Y') if t.fecha_tramite else '—' }}
+                                        </td>
+                                        <td>{{ t.tipo_tramite or '—' }}</td>
+                                        <td class="small">{{ t.inspector_nombres }} {{ t.inspector_apellidos }}</td>
+                                        <td><span class="consultas-pill-status">{{ t.estado or '—' }}</span></td>
+                                        <td class="text-center pe-4">
+                                            <a href="{{ url_for('tramites_detalle', id_tramite=t.id_tramite) }}"
+                                               class="btn btn-sm btn-outline-primary rounded-pill px-3">Ver detalle</a>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    {% else %}
+                    <div class="catalog-empty border-top">
+                        <i class="bi bi-inbox"></i>
+                        <p class="mb-0">No hay trámites registrados para este vehículo.</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </section>
+
+            <!-- 4. Cambios -->
+            <section id="consultas-seccion-cambios" class="card consultas-section border-0 shadow-sm mb-4">
+                <header class="consultas-section-header card-header border-0">
+                    <div class="d-flex flex-wrap align-items-start justify-content-between gap-3">
+                        <div class="d-flex align-items-start gap-3">
+                            <div class="consultas-section-icon text-primary bg-primary bg-opacity-10" aria-hidden="true">
+                                <i class="bi bi-clock-history"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <h3 class="h5 fw-semibold text-dark mb-1">Historial de modificaciones</h3>
+                                <p class="text-muted small mb-0">Campos actualizados, valores anteriores y responsable.</p>
+                            </div>
+                        </div>
+                        {% if cambios %}
+                        <span class="badge consultas-count-pill align-self-center">{{ cambios|length }} evento{% if cambios|length != 1 %}s{% endif %}</span>
+                        {% endif %}
+                    </div>
+                </header>
+                <div class="card-body p-0">
+                    {% if cambios %}
+                    <div class="catalog-data border-0 rounded-0 border-top">
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0 catalog-table">
+                                <thead>
+                                    <tr>
+                                        <th class="ps-4">Fecha</th>
+                                        <th>Campo</th>
+                                        <th>Valor anterior</th>
+                                        <th>Valor nuevo</th>
+                                        <th class="pe-4">Inspector</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for h in cambios %}
+                                    <tr>
+                                        <td class="ps-4 text-nowrap small text-muted">
+                                            {% if h.fecha_cambio %}
+                                                {{ h.fecha_cambio.strftime('%d/%m/%Y %H:%M') }}
+                                            {% else %}
+                                                —
+                                            {% endif %}
+                                        </td>
+                                        <td class="small"><code class="consultas-code">{{ h.campo_modificado }}</code></td>
+                                        <td class="small text-muted">{{ h.valor_anterior or '—' }}</td>
+                                        <td class="small">{{ h.valor_nuevo or '—' }}</td>
+                                        <td class="pe-4 small">{{ h.inspector_nombres }} {{ h.inspector_apellidos }}</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    {% else %}
+                    <div class="catalog-empty border-top">
+                        <i class="bi bi-journal-x"></i>
+                        <p class="mb-0">No hay modificaciones registradas en el historial.</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </section>
+
+        </div>
+    </div>
+
+    {% endif %}
+</div>
+
+<script src="{{ url_for('static', filename='js/vin-counter.js') }}"></script>
+{% endblock %}

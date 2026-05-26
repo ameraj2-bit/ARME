@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+{% block title %}Vehículos{% endblock %}
+
+{% block content %}
+<div class="ev-module-page px-2 px-lg-0 pb-4">
+
+    <header class="card border-0 shadow-sm mb-4 overflow-hidden ev-module-hero">
+        <div class="ev-module-hero-inner">
+            <div class="d-flex flex-wrap align-items-start justify-content-between gap-3">
+                <div class="d-flex flex-wrap align-items-start gap-3 flex-grow-1 min-w-0">
+                    <div class="ev-module-hero-icon" aria-hidden="true">
+                        <i class="bi bi-car-front-fill"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <p class="ev-module-eyebrow mb-2">Parque vehicular</p>
+                        <h2 class="h3 fw-bold text-dark mb-2 mb-md-3">Vehículos</h2>
+                        <p class="text-muted mb-0 ev-module-lead">
+                            Registro consultable del parque de vehículos eléctricos: alta, edición y baja.
+                        </p>
+                    </div>
+                </div>
+                <a href="{{ url_for('vehiculos_nuevo') }}" class="btn btn-success catalog-btn-add flex-shrink-0">
+                    <i class="bi bi-plus-circle me-1"></i> Agregar vehículo
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <div class="card catalog-toolbar border-0 shadow-sm mb-3">
+        <div class="card-body py-3">
+            <form method="get" action="{{ url_for('vehiculos_lista') }}" class="row g-2 align-items-center">
+                <div class="col">
+                    <div class="input-group">
+                        <span class="input-group-text border-end-0"><i class="bi bi-search text-muted" aria-hidden="true"></i></span>
+                        <input type="text" name="q" value="{{ search }}" class="form-control border-start-0"
+                               placeholder="Buscar por VIN, marca o ciudad…">
+                    </div>
+                </div>
+                <div class="col-auto d-flex gap-2">
+                    <button type="submit" class="btn btn-primary btn-sm px-3"><i class="bi bi-search me-1"></i> Buscar</button>
+                    {% if search %}<a href="{{ url_for('vehiculos_lista') }}" class="btn btn-outline-secondary btn-sm">Limpiar</a>{% endif %}
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="card catalog-data border-0 shadow-sm">
+        <div class="card-header catalog-data-header rounded-0">
+            <span class="fw-semibold text-dark mb-0"><i class="bi bi-car-front-fill text-primary me-2"></i>{{ total }} vehículo{{ 's' if total != 1 else '' }} encontrado{{ 's' if total != 1 else '' }}</span>
+        </div>
+        <div class="card-body p-0">
+            {% if vehiculos %}
+            <div class="table-responsive">
+                <table class="table catalog-table table-hover mb-0 align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="ps-4">#</th>
+                            <th>VIN</th>
+                            <th>Marca</th>
+                            <th>Modelo</th>
+                            <th>Año</th>
+                            <th>Tipo</th>
+                            <th>Ciudad</th>
+                            <th>Estado</th>
+                            <th class="text-center pe-4">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for v in vehiculos %}
+                        <tr>
+                            <td class="ps-4 text-muted small">{{ loop.index + (page - 1) * 10 }}</td>
+                            <td>
+                                <span class="badge bg-primary bg-opacity-10 text-primary font-monospace">{{ v.vin }}</span>
+                            </td>
+                            <td>{{ v.make }}</td>
+                            <td>{{ v.model }}</td>
+                            <td>{{ v.model_year }}</td>
+                            <td>
+                                <span class="badge {% if 'BEV' in (v.electric_vehicle_type or '') %}bg-success{% else %}bg-info text-dark{% endif %}">
+                                    {{ v.electric_vehicle_type or '—' }}
+                                </span>
+                            </td>
+                            <td>{{ v.city or '—' }}</td>
+                            <td>{{ v.state or '—' }}</td>
+                            <td class="text-center pe-4 text-nowrap">
+                                <a href="{{ url_for('vehiculos_editar', id_ev=v.id_ev) }}"
+                                   class="btn btn-sm btn-outline-primary rounded-pill px-3 me-1" title="Editar">
+                                    <i class="bi bi-pencil-fill me-1"></i>Editar
+                                </a>
+                                <a href="{{ url_for('vehiculos_baja', id_ev=v.id_ev) }}"
+                                   class="btn btn-sm btn-outline-danger rounded-pill px-3" title="Dar de baja">
+                                    <i class="bi bi-slash-circle-fill me-1"></i>Baja
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% if total_pages > 1 %}
+            <div class="catalog-pagination d-flex justify-content-center py-3 border-top">
+                <nav aria-label="Páginas">
+                    <ul class="pagination pagination-sm mb-0">
+                        <li class="page-item {% if page == 1 %}disabled{% endif %}">
+                            <a class="page-link" href="{{ url_for('vehiculos_lista', q=search, page=page-1) }}"><i class="bi bi-chevron-left"></i></a>
+                        </li>
+                        {% for p in range(1, total_pages + 1) %}
+                            {% if p == page %}
+                            <li class="page-item active"><span class="page-link">{{ p }}</span></li>
+                            {% elif p == 1 or p == total_pages or (p >= page - 2 and p <= page + 2) %}
+                            <li class="page-item"><a class="page-link" href="{{ url_for('vehiculos_lista', q=search, page=p) }}">{{ p }}</a></li>
+                            {% elif p == page - 3 or p == page + 3 %}
+                            <li class="page-item disabled"><span class="page-link">…</span></li>
+                            {% endif %}
+                        {% endfor %}
+                        <li class="page-item {% if page == total_pages %}disabled{% endif %}">
+                            <a class="page-link" href="{{ url_for('vehiculos_lista', q=search, page=page+1) }}"><i class="bi bi-chevron-right"></i></a>
+                        </li>
+                    </ul>
+                </nav>
+            </div>
+            {% endif %}
+            {% else %}
+            <div class="catalog-empty">
+                <i class="bi bi-car-front" aria-hidden="true"></i>
+                <p class="mb-0">No se encontraron vehículos{% if search %} para «<strong>{{ search }}</strong>»{% endif %}.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

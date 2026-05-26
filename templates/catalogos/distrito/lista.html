@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}Distrito · Catálogos{% endblock %}
+{% block content %}
+<div class="catalog-page px-2 px-lg-0 pb-4">
+    <div class="d-flex align-items-center gap-2 mb-3">
+        <a href="{{ url_for('catalogos_index') }}"
+           class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-2"
+           title="Volver al hub de catálogos">
+            <i class="bi bi-arrow-left" aria-hidden="true"></i>
+            Catálogos
+        </a>
+    </div>
+    <header class="catalog-head d-flex flex-wrap align-items-start justify-content-between gap-3">
+        <div class="flex-grow-1 min-w-0">
+            <h1 class="catalog-title">Distrito</h1>
+            <p class="catalog-sub">Identificador numérico y nombre del distrito legislativo.</p>
+        </div>
+        <a href="{{ url_for('catalogos_distrito_nuevo') }}" class="btn btn-success catalog-btn-add flex-shrink-0">
+            <i class="bi bi-plus-lg me-1"></i>Nuevo registro
+        </a>
+    </header>
+
+    <div class="card catalog-toolbar border-0 shadow-sm mb-3">
+        <div class="card-body py-3">
+            <form method="get" action="{{ url_for('catalogos_distrito_lista') }}" class="row g-2 align-items-center">
+                <div class="col">
+                    <div class="input-group">
+                        <span class="input-group-text border-end-0"><i class="bi bi-search text-muted"></i></span>
+                        <input type="text" name="q" value="{{ search }}" class="form-control border-start-0" placeholder="Buscar por número o nombre…">
+                    </div>
+                </div>
+                <div class="col-auto d-flex gap-2">
+                    <button type="submit" class="btn btn-primary px-3">Buscar</button>
+                    {% if search %}<a href="{{ url_for('catalogos_distrito_lista') }}" class="btn btn-outline-secondary">Limpiar</a>{% endif %}
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="card catalog-data border-0 shadow-sm">
+        <div class="card-header catalog-data-header rounded-0">
+            <span class="fw-semibold text-dark mb-0"><i class="bi bi-table text-primary me-2"></i>{{ total }} registro{{ 's' if total != 1 else '' }}</span>
+        </div>
+        <div class="card-body p-0">
+            {% if rows %}
+            <div class="table-responsive">
+                <table class="table catalog-table table-hover mb-0 align-middle">
+                    <thead class="table-light">
+                        <tr><th class="ps-4">#</th><th>Número</th><th>Nombre</th><th class="text-end pe-4">Acciones</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for r in rows %}
+                        <tr>
+                            <td class="ps-4 text-muted small">{{ r.id_distrito }}</td>
+                            <td class="font-monospace">{{ r.numero if r.numero is not none else '—' }}</td>
+                            <td class="fw-semibold">{{ r.nombre }}</td>
+                            <td class="text-end pe-4">
+                                <a href="{{ url_for('catalogos_distrito_editar', id_distrito=r.id_distrito) }}" class="btn btn-sm btn-outline-primary rounded-pill px-3"><i class="bi bi-pencil me-1"></i>Editar</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% if total_pages > 1 %}
+            <div class="catalog-pagination d-flex justify-content-center py-3 border-top">
+                <nav><ul class="pagination pagination-sm mb-0">
+                    <li class="page-item {% if page == 1 %}disabled{% endif %}"><a class="page-link" href="{{ url_for('catalogos_distrito_lista', q=search, page=page-1) }}"><i class="bi bi-chevron-left"></i></a></li>
+                    {% for p in range(1, total_pages + 1) %}
+                        {% if p == page %}<li class="page-item active"><span class="page-link">{{ p }}</span></li>
+                        {% elif p == 1 or p == total_pages or (p >= page - 2 and p <= page + 2) %}
+                        <li class="page-item"><a class="page-link" href="{{ url_for('catalogos_distrito_lista', q=search, page=p) }}">{{ p }}</a></li>
+                        {% elif p == page - 3 or p == page + 3 %}<li class="page-item disabled"><span class="page-link">…</span></li>
+                        {% endif %}
+                    {% endfor %}
+                    <li class="page-item {% if page == total_pages %}disabled{% endif %}"><a class="page-link" href="{{ url_for('catalogos_distrito_lista', q=search, page=page+1) }}"><i class="bi bi-chevron-right"></i></a></li>
+                </ul></nav>
+            </div>
+            {% endif %}
+            {% else %}
+            <div class="catalog-empty">
+                <i class="bi bi-inbox"></i>
+                <p class="mb-0">No hay registros{% if search %} para «{{ search }}»{% endif %}.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

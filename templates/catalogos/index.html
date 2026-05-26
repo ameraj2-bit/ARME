@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+{% block title %}Catálogos{% endblock %}
+
+{% block content %}
+<div class="catalog-hub px-2 px-md-0 pb-4">
+
+    <header class="catalog-hero">
+        <h1 class="catalog-hero-title mb-2">Catálogos</h1>
+        <p class="catalog-hero-sub mb-0">
+            Tablas de referencia del sistema. Puede <strong>agregar</strong> y <strong>editar</strong> registros;
+            no está disponible la eliminación.
+        </p>
+    </header>
+
+    <div class="row g-4">
+        <div class="col-md-6 col-xl-4">
+            <div class="catalog-tile h-100 shadow-sm">
+                <div class="catalog-tile-body">
+                    <div class="catalog-tile-top">
+                        <div class="catalog-tile-icon catalog-tile-icon--navy"><i class="bi bi-briefcase-fill"></i></div>
+                        <div class="flex-grow-1 min-w-0">
+                            <h2 class="catalog-tile-title">Cargo</h2>
+                            <p class="catalog-tile-desc">Puestos asignables a inspectores.</p>
+                        </div>
+                    </div>
+                    <div class="catalog-tile-meta">
+                        <span class="catalog-tile-count">{{ counts.get('cargo', '—') }} registros</span>
+                        <span class="catalog-tile-arrow">Ver <i class="bi bi-arrow-right-short"></i></span>
+                    </div>
+                </div>
+                <a href="{{ url_for('catalogos_cargo_lista') }}" class="stretched-link" aria-label="Ir a cargo"></a>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-xl-4">
+            <div class="catalog-tile h-100 shadow-sm">
+                <div class="catalog-tile-body">
+                    <div class="catalog-tile-top">
+                        <div class="catalog-tile-icon catalog-tile-icon--green"><i class="bi bi-person-badge-fill"></i></div>
+                        <div class="flex-grow-1 min-w-0">
+                            <h2 class="catalog-tile-title">Inspector</h2>
+                            <p class="catalog-tile-desc">Personal y vínculo con cargo.</p>
+                        </div>
+                    </div>
+                    <div class="catalog-tile-meta">
+                        <span class="catalog-tile-count">{{ counts.get('inspector', '—') }} registros</span>
+                        <span class="catalog-tile-arrow">Ver <i class="bi bi-arrow-right-short"></i></span>
+                    </div>
+                </div>
+                <a href="{{ url_for('catalogos_inspector_lista') }}" class="stretched-link" aria-label="Ir a inspectores"></a>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-xl-4">
+            <div class="catalog-tile h-100 shadow-sm">
+                <div class="catalog-tile-body">
+                    <div class="catalog-tile-top">
+                        <div class="catalog-tile-icon catalog-tile-icon--blue"><i class="bi bi-file-earmark-text-fill"></i></div>
+                        <div class="flex-grow-1 min-w-0">
+                            <h2 class="catalog-tile-title">Tipo de trámite</h2>
+                            <p class="catalog-tile-desc">Clasificación de trámites del registro.</p>
+                        </div>
+                    </div>
+                    <div class="catalog-tile-meta">
+                        <span class="catalog-tile-count">{{ counts.get('tipo_tramite', '—') }} registros</span>
+                        <span class="catalog-tile-arrow">Ver <i class="bi bi-arrow-right-short"></i></span>
+                    </div>
+                </div>
+                <a href="{{ url_for('catalogos_tipo_tramite_lista') }}" class="stretched-link" aria-label="Ir a tipos de trámite"></a>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-xl-4">
+            <div class="catalog-tile h-100 shadow-sm">
+                <div class="catalog-tile-body">
+                    <div class="catalog-tile-top">
+                        <div class="catalog-tile-icon catalog-tile-icon--amber"><i class="bi bi-flag-fill"></i></div>
+                        <div class="flex-grow-1 min-w-0">
+                            <h2 class="catalog-tile-title">Estado vehículo</h2>
+                            <p class="catalog-tile-desc">Estados operativos del vehículo.</p>
+                        </div>
+                    </div>
+                    <div class="catalog-tile-meta">
+                        <span class="catalog-tile-count">{{ counts.get('estado_vehiculo', '—') }} registros</span>
+                        <span class="catalog-tile-arrow">Ver <i class="bi bi-arrow-right-short"></i></span>
+                    </div>
+                </div>
+                <a href="{{ url_for('catalogos_estado_vehiculo_lista') }}" class="stretched-link" aria-label="Ir a estados de vehículo"></a>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-xl-4">
+            <div class="catalog-tile h-100 shadow-sm">
+                <div class="catalog-tile-body">
+                    <div class="catalog-tile-top">
+                        <div class="catalog-tile-icon catalog-tile-icon--slate"><i class="bi bi-ev-front-fill"></i></div>
+                        <div class="flex-grow-1 min-w-0">
+                            <h2 class="catalog-tile-title">Tipo de vehículo</h2>
+                            <p class="catalog-tile-desc">Clasificación del parque eléctrico.</p>
+                        </div>
+                    </div>
+                    <div class="catalog-tile-meta">
+                        <span class="catalog-tile-count">{{ counts.get('tipo_vehiculo', '—') }} registros</span>
+                        <span class="catalog-tile-arrow">Ver <i class="bi bi-arrow-right-short"></i></span>
+                    </div>
+                </div>
+                <a href="{{ url_for('catalogos_tipo_vehiculo_lista') }}" class="stretched-link" aria-label="Ir a tipos de vehículo"></a>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-xl-4">
+            <div class="catalog-tile h-100 shadow-sm">
+                <div class="catalog-tile-body">
+                    <div class="catalog-tile-top">
+                        <div class="catalog-tile-icon catalog-tile-icon--violet"><i class="bi bi-lightning-charge-fill"></i></div>
+                        <div class="flex-grow-1 min-w-0">
+                            <h2 class="catalog-tile-title">Empresa eléctrica</h2>
+                            <p class="catalog-tile-desc">Utilidades y cobertura.</p>
+                        </div>
+                    </div>
+                    <div class="catalog-tile-meta">
+                        <span class="catalog-tile-count">{{ counts.get('empresa_electrica', '—') }} registros</span>
+                        <span class="catalog-tile-arrow">Ver <i class="bi bi-arrow-right-short"></i></span>
+                    </div>
+                </div>
+                <a href="{{ url_for('catalogos_empresa_electrica_lista') }}" class="stretched-link" aria-label="Ir a empresas eléctricas"></a>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-xl-4">
+            <div class="catalog-tile h-100 shadow-sm">
+                <div class="catalog-tile-body">
+                    <div class="catalog-tile-top">
+                        <div class="catalog-tile-icon catalog-tile-icon--teal"><i class="bi bi-geo-alt-fill"></i></div>
+                        <div class="flex-grow-1 min-w-0">
+                            <h2 class="catalog-tile-title">Distrito</h2>
+                            <p class="catalog-tile-desc">Distritos legislativos.</p>
+                        </div>
+                    </div>
+                    <div class="catalog-tile-meta">
+                        <span class="catalog-tile-count">{{ counts.get('distrito', '—') }} registros</span>
+                        <span class="catalog-tile-arrow">Ver <i class="bi bi-arrow-right-short"></i></span>
+                    </div>
+                </div>
+                <a href="{{ url_for('catalogos_distrito_lista') }}" class="stretched-link" aria-label="Ir a distritos"></a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

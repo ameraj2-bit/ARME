@@ -1,0 +1,84 @@
+{% extends "arme/base_dw.html" %}
+{% block title %}{{ meta.title }} · Detalle{% endblock %}
+{% block content %}
+<div class="mb-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb mb-2">
+            <li class="breadcrumb-item">
+                <a href="{{ url_for('dim_lista', slug=slug) }}">{{ meta.title }}</a>
+            </li>
+            <li class="breadcrumb-item active">Detalle #{{ pk_val }}</li>
+        </ol>
+    </nav>
+    <h1 class="dw-page-title h4 mb-0">
+        <i class="bi {{ meta.icon }} me-2"></i>{{ meta.title }} — Detalle
+    </h1>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-lg-9">
+        <div class="card dw-form-card border-0 shadow-sm">
+            <div class="card-header text-white py-3" style="background-color: #1a3a5c;">
+                <h2 class="h6 mb-0">Registro #{{ pk_val }}</h2>
+            </div>
+            <div class="card-body p-0">
+                <table class="table table-striped mb-0">
+                    <tbody>
+                        {% for item in detail_rows %}
+                        <tr>
+                            <th class="text-muted ps-4" style="width: 35%; background: #f8f9fa;">{{ item.label }}</th>
+                            <td class="pe-4">{{ item.value }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            {% if slug == 'propietario' %}
+            <div class="card-body border-top bg-light py-3">
+                <h3 class="h6 fw-semibold mb-2">Vehículos vinculados</h3>
+                <p class="small text-muted mb-3">Flota eléctrica asociada vía trámite operativo.</p>
+                {% if vehiculos %}
+                <div class="table-responsive">
+                    <table class="table table-sm mb-0 bg-white">
+                        <thead>
+                            <tr>
+                                <th>VIN</th>
+                                <th>Marca / modelo</th>
+                                <th>Origen</th>
+                                <th class="text-end"></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for v in vehiculos %}
+                            <tr>
+                                <td class="font-monospace small">{{ v.vin }}</td>
+                                <td>{{ v.marca_nombre }} · {{ v.modelo_nombre }}</td>
+                                <td><span class="badge text-bg-secondary">{{ v.origen }}</span></td>
+                                <td class="text-end">
+                                    <a href="{{ url_for('fact_detalle', slug='flota', pk_val=v.id_fact) }}"
+                                       class="btn btn-sm btn-link">Ver vehículo</a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="small text-muted mb-0">Sin vehículos vinculados a este propietario.</p>
+                {% endif %}
+            </div>
+            {% endif %}
+
+            <div class="card-footer bg-white d-flex flex-wrap gap-2">
+                <a href="{{ url_for('dim_editar', slug=slug, pk_val=pk_val) }}" class="btn btn-vs-primary">
+                    <i class="bi bi-pencil me-1"></i> Editar
+                </a>
+                <a href="{{ url_for('dim_lista', slug=slug) }}" class="btn btn-secondary">
+                    <i class="bi bi-arrow-left me-1"></i> Volver a la lista
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

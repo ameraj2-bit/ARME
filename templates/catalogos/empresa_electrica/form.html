@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}{% if modo == 'nuevo' %}Nueva empresa{% else %}Editar empresa{% endif %}{% endblock %}
+{% block content %}
+<div class="catalog-form-page px-2 px-lg-0 pb-5">
+    <div class="d-flex align-items-center gap-2 mb-2">
+        <a href="{{ url_for('catalogos_empresa_electrica_lista') }}"
+           class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-2"
+           title="Volver al listado de empresas eléctricas">
+            <i class="bi bi-arrow-left" aria-hidden="true"></i>
+            Listado
+        </a>
+    </div>
+
+    <div class="text-center text-lg-start mb-4 mx-auto mx-lg-0" style="max-width:36rem;">
+        <h1 class="catalog-title h3 mb-2">{% if modo == 'nuevo' %}Nueva empresa eléctrica{% else %}Editar empresa eléctrica{% endif %}</h1>
+        <p class="catalog-sub mx-auto mx-lg-0">Nombre de la utilidad y estado o texto de ubicación si aplica.</p>
+    </div>
+
+    <div class="card catalog-form-card border-0 shadow">
+        <div class="catalog-form-accent" aria-hidden="true"></div>
+        <div class="card-header bg-white border-0">
+            <h2 class="catalog-form-section-title">Datos del registro</h2>
+            <p class="catalog-form-section-hint">Nombre obligatorio.</p>
+        </div>
+        <div class="card-body">
+            <form method="post" novalidate>
+                <div class="mb-3">
+                    <label class="form-label" for="cat-ee-nombre">Nombre <span class="text-danger">*</span></label>
+                    <input id="cat-ee-nombre" type="text" name="nombre" class="form-control" required value="{{ data.nombre or '' }}" placeholder="Nombre de la compañía">
+                </div>
+                <div class="mb-0">
+                    <label class="form-label" for="cat-ee-estado">Estado</label>
+                    <input id="cat-ee-estado" type="text" name="estado" class="form-control" value="{{ data.estado or '' }}" placeholder="Ej. activo, WA, cobertura…">
+                </div>
+                <div class="catalog-form-actions">
+                    <a href="{{ url_for('catalogos_empresa_electrica_lista') }}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Cancelar</a>
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

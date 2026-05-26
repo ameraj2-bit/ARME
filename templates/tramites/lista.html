@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+{% block title %}Trámites{% endblock %}
+
+{% block content %}
+<div class="ev-module-page px-2 px-lg-0 pb-4">
+
+    <header class="card border-0 shadow-sm mb-4 overflow-hidden ev-module-hero">
+        <div class="ev-module-hero-inner">
+            <div class="d-flex flex-wrap align-items-start justify-content-between gap-3">
+                <div class="d-flex flex-wrap align-items-start gap-3 flex-grow-1 min-w-0">
+                    <div class="ev-module-hero-icon" aria-hidden="true">
+                        <i class="bi bi-file-earmark-text-fill"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <p class="ev-module-eyebrow mb-2">Historial</p>
+                        <h2 class="h3 fw-bold text-dark mb-2 mb-md-3">Trámites</h2>
+                        <p class="text-muted mb-0 ev-module-lead">
+                            Registro de trámites asociados a vehículos y titulares. La mayoría se generan de forma automática al operar el sistema.
+                        </p>
+                    </div>
+                </div>
+                <span class="badge rounded-pill consultas-chip flex-shrink-0 align-self-start">
+                    <i class="bi bi-info-circle me-1"></i>Solo lectura
+                </span>
+            </div>
+        </div>
+    </header>
+
+    <div class="card catalog-toolbar border-0 shadow-sm mb-3">
+        <div class="card-body py-3">
+            <form method="get" action="{{ url_for('tramites_lista') }}" class="row g-2 align-items-center">
+                <div class="col">
+                    <div class="input-group">
+                        <span class="input-group-text border-end-0"><i class="bi bi-search text-muted" aria-hidden="true"></i></span>
+                        <input type="text" name="q" value="{{ search }}" class="form-control border-start-0"
+                               placeholder="Buscar por VIN o tipo de trámite…">
+                    </div>
+                </div>
+                <div class="col-auto d-flex gap-2">
+                    <button type="submit" class="btn btn-primary btn-sm px-3"><i class="bi bi-search me-1"></i> Buscar</button>
+                    {% if search %}<a href="{{ url_for('tramites_lista') }}" class="btn btn-outline-secondary btn-sm">Limpiar</a>{% endif %}
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="card catalog-data border-0 shadow-sm">
+        <div class="card-header catalog-data-header rounded-0">
+            <span class="fw-semibold text-dark mb-0"><i class="bi bi-file-earmark-text-fill text-primary me-2"></i>{{ total }} trámite{{ 's' if total != 1 else '' }} encontrado{{ 's' if total != 1 else '' }}</span>
+        </div>
+        <div class="card-body p-0">
+            {% if tramites %}
+            <div class="table-responsive">
+                <table class="table catalog-table table-hover mb-0 align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="ps-4">#</th>
+                            <th>Fecha</th>
+                            <th>VIN</th>
+                            <th>Vehículo</th>
+                            <th>Tipo de trámite</th>
+                            <th>Inspector</th>
+                            <th>Estado</th>
+                            <th class="text-center pe-4">Detalle</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for t in tramites %}
+                        <tr>
+                            <td class="ps-4 text-muted small">{{ t.id_tramite }}</td>
+                            <td class="text-nowrap">
+                                <i class="bi bi-calendar3 text-muted me-1" aria-hidden="true"></i>
+                                {{ t.fecha_tramite.strftime('%d/%m/%Y') if t.fecha_tramite else '—' }}
+                            </td>
+                            <td>
+                                <span class="badge bg-primary bg-opacity-10 text-primary font-monospace">{{ t.vin }}</span>
+                            </td>
+                            <td class="small">
+                                <span class="fw-semibold">{{ t.make }}</span> {{ t.model }}
+                            </td>
+                            <td>
+                                <span class="badge
+                                    {% if 'Registro' in (t.tipo_tramite or '') %}bg-success
+                                    {% elif 'Baja' in (t.tipo_tramite or '') %}bg-danger
+                                    {% elif 'Cambio' in (t.tipo_tramite or '') %}bg-warning text-dark
+                                    {% else %}bg-info text-dark{% endif %}">
+                                    {{ t.tipo_tramite or '—' }}
+                                </span>
+                            </td>
+                            <td class="small">
+                                <i class="bi bi-person-badge text-secondary me-1" aria-hidden="true"></i>
+                                {{ t.inspector_nombres }} {{ t.inspector_apellidos }}
+                            </td>
+                            <td>
+                                {% if t.estado %}
+                                <span class="badge
+                                    {% if 'Activo' in t.estado or 'activo' in t.estado %}bg-success
+                                    {% elif 'Baja' in t.estado or 'baja' in t.estado %}bg-danger
+                                    {% else %}bg-secondary{% endif %} bg-opacity-75">
+                                    {{ t.estado }}
+                                </span>
+                                {% else %}—{% endif %}
+                            </td>
+                            <td class="text-center pe-4">
+                                <a href="{{ url_for('tramites_detalle', id_tramite=t.id_tramite) }}"
+                                   class="btn btn-sm btn-outline-primary rounded-pill px-3" title="Ver detalle">
+                                    <i class="bi bi-eye-fill me-1"></i>Ver
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% if total_pages > 1 %}
+            <div class="catalog-pagination d-flex justify-content-center py-3 border-top">
+                <nav aria-label="Páginas">
+                    <ul class="pagination pagination-sm mb-0">
+                        <li class="page-item {% if page == 1 %}disabled{% endif %}">
+                            <a class="page-link" href="{{ url_for('tramites_lista', q=search, page=page-1) }}"><i class="bi bi-chevron-left"></i></a>
+                        </li>
+                        {% for p in range(1, total_pages + 1) %}
+                            {% if p == page %}
+                            <li class="page-item active"><span class="page-link">{{ p }}</span></li>
+                            {% elif p == 1 or p == total_pages or (p >= page - 2 and p <= page + 2) %}
+                            <li class="page-item"><a class="page-link" href="{{ url_for('tramites_lista', q=search, page=p) }}">{{ p }}</a></li>
+                            {% elif p == page - 3 or p == page + 3 %}
+                            <li class="page-item disabled"><span class="page-link">…</span></li>
+                            {% endif %}
+                        {% endfor %}
+                        <li class="page-item {% if page == total_pages %}disabled{% endif %}">
+                            <a class="page-link" href="{{ url_for('tramites_lista', q=search, page=page+1) }}"><i class="bi bi-chevron-right"></i></a>
+                        </li>
+                    </ul>
+                </nav>
+            </div>
+            {% endif %}
+            {% else %}
+            <div class="catalog-empty">
+                <i class="bi bi-file-earmark" aria-hidden="true"></i>
+                <p class="mb-0">No se encontraron trámites{% if search %} para «<strong>{{ search }}</strong>»{% endif %}.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

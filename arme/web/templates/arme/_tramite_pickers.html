@@ -1,0 +1,108 @@
+{# Selectores con filtro: inspector, propietario, tipo trámite, estado #}
+<div class="col-md-6">
+    <label class="form-label fw-semibold">Inspector <span class="text-danger">*</span></label>
+    <div class="arme-picker"
+         data-name="id_inspector"
+         data-id-key="id_inspector"
+         data-required="true"
+         data-api="{{ picker_inspector_api }}"
+         data-initial-id="{{ picker_inspector_id }}"
+         data-initial-label="{{ picker_inspector_label }}">
+        <input type="hidden" name="id_inspector" value="{{ picker_inspector_id }}">
+        <div class="input-group input-group-sm mb-1">
+            <span class="input-group-text bg-white"><i class="bi bi-search text-muted"></i></span>
+            <input type="search" class="form-control arme-picker-search" placeholder="Nombre, apellido o cédula" autocomplete="off">
+        </div>
+        <p class="text-muted small mb-1 arme-picker-ayuda">Escriba para buscar inspector.</p>
+        <div class="list-group list-group-flush border rounded mb-1 arme-picker-results d-none"></div>
+        <div class="alert alert-light border small py-2 mb-0 arme-picker-selected d-none">
+            <div class="d-flex justify-content-between align-items-start gap-2">
+                <span class="arme-picker-selected-label fw-semibold"></span>
+                <button type="button" class="btn btn-sm btn-link p-0 arme-picker-clear">Cambiar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="col-md-6">
+    <label class="form-label fw-semibold">Propietario</label>
+    <div class="arme-picker"
+         data-name="id_propietario"
+         data-id-key="id_propietario"
+         data-allow-empty="true"
+         data-empty-label="— Sin propietario —"
+         data-api="{{ picker_propietario_api }}"
+         data-initial-id="{{ picker_prop_id }}"
+         data-initial-label="{{ picker_prop_label }}">
+        <input type="hidden" name="id_propietario" value="{{ picker_prop_id }}">
+        <div class="input-group input-group-sm mb-1">
+            <span class="input-group-text bg-white"><i class="bi bi-search text-muted"></i></span>
+            <input type="search" class="form-control arme-picker-search" placeholder="Nombre, apellido o cédula" autocomplete="off">
+        </div>
+        <p class="text-muted small mb-1 arme-picker-ayuda">Opcional. Escriba para buscar.</p>
+        <div class="list-group list-group-flush border rounded mb-1 arme-picker-results d-none"></div>
+        <div class="alert alert-light border small py-2 mb-1 arme-picker-selected d-none">
+            <div class="d-flex justify-content-between align-items-start gap-2">
+                <span class="arme-picker-selected-label fw-semibold"></span>
+                <button type="button" class="btn btn-sm btn-link p-0 arme-picker-clear">Cambiar</button>
+            </div>
+        </div>
+        <button type="button" class="btn btn-sm btn-outline-secondary arme-picker-empty">Sin propietario</button>
+    </div>
+</div>
+
+<div class="col-md-6">
+    <label class="form-label fw-semibold">Tipo de trámite</label>
+    <div class="arme-picker"
+         data-name="id_tipo_tramite"
+         data-id-key="id"
+         data-allow-empty="true"
+         data-empty-label="— Por defecto: registro —"
+         data-min-chars="1"
+         data-static-items='{{ picker_tipos_tramite|tojson }}'
+         data-initial-id="{{ picker_tipo_id }}"
+         data-initial-label="{{ picker_tipo_label }}">
+        <input type="hidden" name="id_tipo_tramite" value="{{ picker_tipo_id }}">
+        <div class="input-group input-group-sm mb-1">
+            <span class="input-group-text bg-white"><i class="bi bi-search text-muted"></i></span>
+            <input type="search" class="form-control arme-picker-search" placeholder="Filtrar tipo de trámite" autocomplete="off">
+        </div>
+        <p class="text-muted small mb-1 arme-picker-ayuda">Escriba para filtrar. Vacío = registro por defecto.</p>
+        <div class="list-group list-group-flush border rounded mb-1 arme-picker-results d-none"></div>
+        <div class="alert alert-light border small py-2 mb-1 arme-picker-selected d-none">
+            <div class="d-flex justify-content-between align-items-start gap-2">
+                <span class="arme-picker-selected-label fw-semibold"></span>
+                <button type="button" class="btn btn-sm btn-link p-0 arme-picker-clear">Cambiar</button>
+            </div>
+        </div>
+        <button type="button" class="btn btn-sm btn-outline-secondary arme-picker-empty">Por defecto (registro)</button>
+    </div>
+</div>
+
+<div class="col-md-6">
+    <label class="form-label fw-semibold">Estado</label>
+    <div class="arme-picker"
+         data-name="id_estado"
+         data-id-key="id"
+         data-allow-empty="true"
+         data-empty-label="— Por defecto: activo —"
+         data-min-chars="1"
+         data-static-items='{{ picker_estados|tojson }}'
+         data-initial-id="{{ picker_estado_id }}"
+         data-initial-label="{{ picker_estado_label }}">
+        <input type="hidden" name="id_estado" value="{{ picker_estado_id }}">
+        <div class="input-group input-group-sm mb-1">
+            <span class="input-group-text bg-white"><i class="bi bi-search text-muted"></i></span>
+            <input type="search" class="form-control arme-picker-search" placeholder="Filtrar estado" autocomplete="off">
+        </div>
+        <p class="text-muted small mb-1 arme-picker-ayuda">Escriba para filtrar. Vacío = activo por defecto.</p>
+        <div class="list-group list-group-flush border rounded mb-1 arme-picker-results d-none"></div>
+        <div class="alert alert-light border small py-2 mb-1 arme-picker-selected d-none">
+            <div class="d-flex justify-content-between align-items-start gap-2">
+                <span class="arme-picker-selected-label fw-semibold"></span>
+                <button type="button" class="btn btn-sm btn-link p-0 arme-picker-clear">Cambiar</button>
+            </div>
+        </div>
+        <button type="button" class="btn btn-sm btn-outline-secondary arme-picker-empty">Por defecto (activo)</button>
+    </div>
+</div>

@@ -1,0 +1,67 @@
+﻿{% extends "arme/base_dw.html" %}
+{% block title %}Catálogo · ARME{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+    <div>
+        <h1 class="dw-page-title h3 mb-1">Catálogo de vehículo</h1>
+        <p class="text-muted mb-0">Marcas, modelos, tipos EV, CAFV y estados del vehículo</p>
+    </div>
+    <a href="{{ url_for('fact_lista', slug='flota') }}" class="btn btn-vs-primary btn-sm fw-semibold text-nowrap">
+        <i class="bi bi-ev-station-fill me-1"></i> Ir a flota
+    </a>
+</div>
+
+<div class="row g-3 mb-4">
+    {% for slug, m in catalogs.items() %}
+    <div class="col-sm-6 col-xl-3">
+        <a href="{{ url_for('catalog_lista', slug=slug) }}" class="dw-catalog-stat">
+            <div class="card h-100 border-0">
+                <div class="card-body d-flex align-items-center gap-3 py-3">
+                    <div class="stat-icon {% if loop.index is odd %}bg-navy{% else %}bg-green{% endif %}">
+                        <i class="bi {{ m.icon }}"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <p class="text-muted small mb-0 text-truncate">{{ m.title }}</p>
+                        <h2 class="mb-0 fw-bold text-dark">{{ catalog_counts.get(slug, 0) }}</h2>
+                        <span class="small text-success fw-semibold">registros <i class="bi bi-arrow-right"></i></span>
+                    </div>
+                </div>
+            </div>
+        </a>
+    </div>
+    {% endfor %}
+</div>
+
+<h2 class="h6 fw-semibold text-dark mb-3">Explorar catálogos</h2>
+<div class="row g-3 mb-4">
+    {% for slug, m in catalogs.items() %}
+    <div class="col-sm-6 col-lg-3">
+        <a href="{{ url_for('catalog_lista', slug=slug) }}" class="text-decoration-none d-block h-100">
+            <div class="card dw-catalog-tile h-100">
+                <div class="tile-accent"></div>
+                <div class="card-body text-center px-3 pb-4 pt-4">
+                    <div class="tile-icon-wrap {% if loop.index is odd %}icon-navy{% else %}icon-green{% endif %}">
+                        <i class="bi {{ m.icon }}"></i>
+                    </div>
+                    <h3 class="h6 fw-bold text-dark mb-2">{{ m.title }}</h3>
+                    <p class="small text-muted mb-3 lh-sm">{{ m.blurb }}</p>
+                    <span class="btn btn-sm btn-vs-primary px-3">
+                        Administrar <i class="bi bi-chevron-right ms-1"></i>
+                    </span>
+                </div>
+            </div>
+        </a>
+    </div>
+    {% endfor %}
+</div>
+
+<div class="card dw-info-panel bg-white">
+    <div class="card-body d-flex gap-3 align-items-start py-3">
+        <i class="bi bi-shield-check text-success fs-4 flex-shrink-0"></i>
+        <div class="small mb-0">
+            <strong class="text-dark">Sin eliminación</strong> — Si una marca o modelo está en uso por la flota,
+            no debe borrarse. Usa <em>Editar</em> para corregir nombres o descripciones.
+        </div>
+    </div>
+</div>
+{% endblock %}

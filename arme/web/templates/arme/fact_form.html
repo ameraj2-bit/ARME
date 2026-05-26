@@ -1,0 +1,169 @@
+﻿{% extends "arme/base_dw.html" %}
+{% block title %}{{ meta.title }} · {{ 'Nuevo' if modo == 'nuevo' else 'Editar' }}{% endblock %}
+{% block content %}
+<div class="mb-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb mb-2">
+            <li class="breadcrumb-item"><a href="{{ url_for('fact_lista', slug=slug) }}">{{ meta.title }}</a></li>
+            <li class="breadcrumb-item active">{{ 'Nuevo' if modo == 'nuevo' else 'Editar' }}</li>
+        </ol>
+    </nav>
+    <h1 class="dw-page-title h4 mb-0">
+        <i class="bi {{ meta.icon }} me-2"></i>
+        {{ meta.title }} — {{ 'Nuevo en MonetDB' if modo == 'nuevo' else 'Editar' }}
+    </h1>
+    {% if modo == 'nuevo' %}
+    <p class="text-muted small mb-0 mt-1">El ID de flota se asigna solo al guardar.</p>
+    {% elif pk_val %}
+    <p class="text-muted small mb-0 mt-1">Registro <span class="badge bg-secondary">#{{ pk_val }}</span></p>
+    {% endif %}
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-lg-9">
+        <div class="alert alert-info small">
+            Los datos del vehículo van a <code>fact_flota_electrica</code>; inspector y propietario se guardan en
+            <code>fact_tramite</code> (visible en <a href="{{ url_for('fact_lista', slug='tramite') }}">Trámites</a>, solo lectura).
+            Catálogo marca/modelo: <a href="{{ url_for('catalogo_index') }}">Catálogo</a>.
+        </div>
+        <div class="card dw-form-card">
+            <div class="card-header text-white py-3" style="background-color: #1a3a5c;">
+                <h2 class="h6 mb-0">Registro de flota</h2>
+            </div>
+            <div class="card-body p-4">
+                <form method="post">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold" for="f_vin">VIN <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control font-monospace" id="f_vin" name="vin"
+                                   value="{{ data.get('vin') or '' }}" required maxlength="32">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold" for="f_dol">DOL vehicle ID</label>
+                            <input type="number" class="form-control" id="f_dol" name="dol_vehicle_id"
+                                   value="{{ data.get('dol_vehicle_id') if data.get('dol_vehicle_id') is not none else '' }}">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold" for="f_range">Rango (mi)</label>
+                            <input type="number" class="form-control" id="f_range" name="electric_range"
+                                   value="{{ data.get('electric_range') if data.get('electric_range') is not none else '' }}">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold" for="f_tiempo">Año</label>
+                            <select class="form-select" id="f_tiempo" name="id_tiempo">
+                                <option value="">—</option>
+                                {% for t in tiempos %}
+                                <option value="{{ t.id_tiempo }}" {% if data.get('id_tiempo') == t.id_tiempo %}selected{% endif %}>
+                                    {{ t.etiqueta_anio or t.anio }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold" for="f_utility">Empresa eléctrica</label>
+                            <select class="form-select" id="f_utility" name="id_utility">
+                                <option value="">—</option>
+                                {% for u in utilities %}
+                                <option value="{{ u.id_utility }}" {% if data.get('id_utility') == u.id_utility %}selected{% endif %}>
+                                    {{ u.electric_utility }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-semibold" for="f_ubic">Ubicación</label>
+                            <select class="form-select" id="f_ubic" name="id_ubicacion">
+                                <option value="">—</option>
+                                {% for u in ubicaciones %}
+                                <option value="{{ u.id_ubicacion }}" {% if data.get('id_ubicacion') == u.id_ubicacion %}selected{% endif %}>
+                                    {{ u.city or '?' }}, {{ u.state or '?' }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-12"><hr><p class="small text-muted mb-0">Vehículo</p></div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold" for="f_marca">Marca</label>
+                            <select class="form-select" id="f_marca" name="id_marca">
+                                <option value="">—</option>
+                                {% for m in marcas %}
+                                <option value="{{ m.id_marca }}" {% if data.get('id_marca') == m.id_marca %}selected{% endif %}>{{ m.nombre }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold" for="f_modelo">Modelo</label>
+                            <select class="form-select" id="f_modelo" name="id_modelo">
+                                <option value="">—</option>
+                                {% for mo in modelos %}
+                                <option value="{{ mo.id_modelo }}" {% if data.get('id_modelo') == mo.id_modelo %}selected{% endif %}>
+                                    {{ mo.marca_label }} — {{ mo.nombre }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold" for="f_tipo">Tipo EV</label>
+                            <select class="form-select" id="f_tipo" name="id_tipo_ev">
+                                <option value="">—</option>
+                                {% for t in tipos_ev %}
+                                <option value="{{ t.id_tipo_ev }}" {% if data.get('id_tipo_ev') == t.id_tipo_ev %}selected{% endif %}>{{ t.nombre }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold" for="f_cafv">CAFV</label>
+                            <select class="form-select" id="f_cafv" name="id_cafv">
+                                <option value="">—</option>
+                                {% for c in cafvs %}
+                                <option value="{{ c.id_cafv }}" {% if data.get('id_cafv') == c.id_cafv %}selected{% endif %}>{{ c.nombre[:100] }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold" for="f_cant">Cantidad</label>
+                            <input type="number" class="form-control" id="f_cant" name="cantidad_vehiculos"
+                                   value="{{ data.get('cantidad_vehiculos') or 1 }}" min="1">
+                        </div>
+                        <div class="col-12"><hr><p class="small text-muted mb-0">Trámite operativo (tabla <code>fact_tramite</code>)</p></div>
+                        {% include "arme/_tramite_pickers.html" %}
+                        <div class="col-12">
+                            <label class="form-label fw-semibold" for="f_obs">Observaciones del trámite</label>
+                            <textarea class="form-control" id="f_obs" name="observaciones" rows="2">{{ data.get('observaciones') or '' }}</textarea>
+                        </div>
+                    </div>
+                    <div class="d-flex flex-wrap gap-2 pt-3 border-top mt-2">
+                        <button type="submit" class="btn btn-vs-primary px-4">Guardar en MonetDB</button>
+                        <a href="{{ url_for('fact_lista', slug=slug) }}" class="btn btn-secondary px-4">Cancelar</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_head %}
+<style>
+.arme-picker-results { max-height: 200px; overflow-y: auto; }
+.arme-picker-results .list-group-item { cursor: pointer; font-size: 0.875rem; }
+.arme-picker-results .list-group-item:hover { background-color: #e8f4fc; }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/arme-picker.js') }}"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    var pickers = initArmePickers();
+    var form = document.querySelector('form');
+    if (form) {
+        form.addEventListener('submit', function (e) {
+            for (var i = 0; i < pickers.length; i++) {
+                if (!pickers[i].validate()) { e.preventDefault(); return; }
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

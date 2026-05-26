@@ -1,0 +1,34 @@
+﻿{% if pager and pager.total_pages > 1 %}
+<nav class="d-flex justify-content-between align-items-center flex-wrap gap-2 mt-3" aria-label="Paginación">
+    <p class="text-muted small mb-0">
+        Mostrando página {{ pager.page }} de {{ pager.total_pages }}
+        ({{ pager.total }} registro{{ 's' if pager.total != 1 else '' }})
+    </p>
+    <ul class="pagination pagination-sm mb-0">
+        <li class="page-item {% if not pager.has_prev %}disabled{% endif %}">
+            <a class="page-link"
+               href="{{ url_for(list_endpoint, slug=slug, page=pager.page - 1, q=search) if search else url_for(list_endpoint, slug=slug, page=pager.page - 1) }}">
+                <i class="bi bi-chevron-left"></i>
+            </a>
+        </li>
+        {% for p in range(1, pager.total_pages + 1) %}
+            {% if p == pager.page or p == 1 or p == pager.total_pages or (p >= pager.page - 2 and p <= pager.page + 2) %}
+            <li class="page-item {% if p == pager.page %}active{% endif %}">
+                <a class="page-link"
+                   href="{{ url_for(list_endpoint, slug=slug, page=p, q=search) if search else url_for(list_endpoint, slug=slug, page=p) }}">{{ p }}</a>
+            </li>
+            {% elif p == pager.page - 3 or p == pager.page + 3 %}
+            <li class="page-item disabled"><span class="page-link">…</span></li>
+            {% endif %}
+        {% endfor %}
+        <li class="page-item {% if not pager.has_next %}disabled{% endif %}">
+            <a class="page-link"
+               href="{{ url_for(list_endpoint, slug=slug, page=pager.page + 1, q=search) if search else url_for(list_endpoint, slug=slug, page=pager.page + 1) }}">
+                <i class="bi bi-chevron-right"></i>
+            </a>
+        </li>
+    </ul>
+</nav>
+{% elif pager %}
+<p class="text-muted small mt-3 mb-0">{{ pager.total }} registro{{ 's' if pager.total != 1 else '' }} en total</p>
+{% endif %}

@@ -1,0 +1,21 @@
+﻿{% extends "arme/base_dw.html" %}
+{% block title %}{{ title }} — ARME{% endblock %}
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="card shadow-sm border-0">
+        <div class="card-body text-center py-5">
+            <i class="bi {{ icon }} display-3 text-secondary mb-3"></i>
+            <h1 class="h3 mb-2">{{ title }}</h1>
+            <p class="text-muted mb-4">
+                {% if blurb %}{{ blurb }}{% else %}Módulo planificado en un avance posterior del proyecto ARME.{% endif %}
+            </p>
+            <span class="badge bg-secondary">Próximamente</span>
+            <div class="mt-4">
+                <a class="btn btn-outline-primary" href="{{ url_for('dw_dashboard') }}">
+                    <i class="bi bi-arrow-left me-1"></i> Volver al inicio
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

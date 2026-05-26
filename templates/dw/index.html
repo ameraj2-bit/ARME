@@ -1,0 +1,43 @@
+{% extends "dw/base_dw.html" %}
+{% block title %}Data Warehouse{% endblock %}
+{% block content %}
+<h1 class="h3 fw-bold mb-2">Almacén de datos (11 tablas)</h1>
+<p class="text-muted mb-4">CRUD sobre dimensiones y consulta de hechos en MonetDB.</p>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-6">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white fw-semibold">Dimensiones (7)</div>
+            <ul class="list-group list-group-flush">
+                {% for slug, m in dimensions.items() %}
+                <li class="list-group-item d-flex justify-content-between">
+                    <span>{{ m.title }}</span>
+                    <a href="{{ url_for('dim_lista', slug=slug) }}" class="btn btn-sm btn-outline-primary">Abrir</a>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white fw-semibold">Tablas de hecho (2)</div>
+            <ul class="list-group list-group-flush">
+                {% for slug, m in facts.items() %}
+                <li class="list-group-item d-flex justify-content-between">
+                    <span>{{ m.title }}</span>
+                    <a href="{{ url_for('fact_lista', slug=slug) }}" class="btn btn-sm btn-outline-success">Consultar</a>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+</div>
+
+<div class="alert alert-info border-0">
+    <strong>Pipeline:</strong>
+    <code>python etl/01_extract_pocketbase.py</code> →
+    <code>02_to_parquet.py</code> →
+    <code>03_load_monetdb.py</code>
+    o <code>python etl/run_pipeline.py</code>
+</div>
+{% endblock %}

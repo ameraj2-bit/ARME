@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}{% if modo == 'nuevo' %}Nuevo inspector{% else %}Editar inspector{% endif %}{% endblock %}
+{% block content %}
+<div class="catalog-form-page catalog-form-page--wide px-2 px-lg-0 pb-5">
+    <div class="d-flex align-items-center gap-2 mb-2">
+        <a href="{{ url_for('catalogos_inspector_lista') }}"
+           class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-2"
+           title="Volver al listado de inspectores">
+            <i class="bi bi-arrow-left" aria-hidden="true"></i>
+            Listado
+        </a>
+    </div>
+
+    <div class="text-center text-lg-start mb-4 mx-auto mx-lg-0" style="max-width:40rem;">
+        <h1 class="catalog-title h3 mb-2">{% if modo == 'nuevo' %}Nuevo inspector{% else %}Editar inspector{% endif %}</h1>
+        <p class="catalog-sub mx-auto mx-lg-0">Datos personales, contacto y asignación de cargo opcional.</p>
+    </div>
+
+    <div class="card catalog-form-card border-0 shadow">
+        <div class="catalog-form-accent" aria-hidden="true"></div>
+        <div class="card-header bg-white border-0">
+            <h2 class="catalog-form-section-title">Datos del registro</h2>
+            <p class="catalog-form-section-hint">Nombres y apellidos son obligatorios. Revise la cédula antes de guardar.</p>
+        </div>
+        <div class="card-body">
+            <form method="post" novalidate>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label" for="cat-in-nombres">Nombres <span class="text-danger">*</span></label>
+                        <input id="cat-in-nombres" type="text" name="nombres" class="form-control" required value="{{ data.nombres or '' }}">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" for="cat-in-apellidos">Apellidos <span class="text-danger">*</span></label>
+                        <input id="cat-in-apellidos" type="text" name="apellidos" class="form-control" required value="{{ data.apellidos or '' }}">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" for="cat-in-cedula">Cédula</label>
+                        <input id="cat-in-cedula" type="text" name="cedula" class="form-control font-monospace" value="{{ data.cedula or '' }}">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" for="cat-in-cargo">Cargo</label>
+                        <select id="cat-in-cargo" name="id_cargo" class="form-select">
+                            <option value="">— Sin cargo —</option>
+                            {% for c in cargos %}
+                            <option value="{{ c.id_cargo }}" {% if data.id_cargo == c.id_cargo %}selected{% endif %}>{{ c.nombre }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" for="cat-in-email">Email</label>
+                        <input id="cat-in-email" type="email" name="email" class="form-control" value="{{ data.email or '' }}" placeholder="correo@ejemplo.org">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" for="cat-in-tel">Teléfono</label>
+                        <input id="cat-in-tel" type="text" name="telefono" class="form-control" value="{{ data.telefono or '' }}">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" for="cat-in-fecha">Fecha contratación</label>
+                        <input id="cat-in-fecha" type="date" name="fecha_contratacion" class="form-control" value="{{ data.fecha_contratacion or '' }}">
+                    </div>
+                </div>
+                <div class="catalog-form-actions">
+                    <a href="{{ url_for('catalogos_inspector_lista') }}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Cancelar</a>
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

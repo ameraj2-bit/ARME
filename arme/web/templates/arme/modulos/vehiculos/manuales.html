@@ -1,0 +1,54 @@
+{% extends "arme/base_dw.html" %}
+{% block title %}Altas manuales — ARME{% endblock %}
+{% block content %}
+<div class="mb-4 d-flex flex-wrap justify-content-between gap-2">
+    <div>
+        <a href="{{ url_for('vehiculos.index') }}" class="btn btn-sm btn-outline-secondary mb-2"><i class="bi bi-arrow-left"></i> Volver</a>
+        <h1 class="dw-page-title h4 mb-0">Altas manuales</h1>
+        <p class="text-muted small mb-0">Vehículos con <code>origen=manual</code> en el padrón.</p>
+    </div>
+    <a href="{{ url_for('vehiculos.nuevo') }}" class="btn btn-success btn-sm"><i class="bi bi-plus-lg me-1"></i> Nueva alta</a>
+</div>
+
+<div class="card dw-form-card mb-3">
+    <div class="card-body py-3">
+        <form method="get" class="row g-2">
+            <div class="col"><input type="text" name="q" value="{{ search }}" class="form-control font-monospace" placeholder="Filtrar por VIN…"></div>
+            <div class="col-auto"><button class="btn btn-primary btn-sm" type="submit">Buscar</button></div>
+        </form>
+    </div>
+</div>
+
+<div class="card dw-form-card">
+    <div class="card-body p-0">
+        {% if rows %}
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th class="ps-3">VIN</th>
+                        <th>Marca / Modelo</th>
+                        <th>Rango</th>
+                        <th>Fecha carga</th>
+                        <th class="pe-3"></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for r in rows %}
+                    <tr>
+                        <td class="ps-3 font-monospace small">{{ r.vin }}</td>
+                        <td>{{ r.marca_nombre }} / {{ r.modelo_nombre }}</td>
+                        <td>{{ r.electric_range or '—' }}</td>
+                        <td class="small">{{ r.fecha_carga or '—' }}</td>
+                        <td class="pe-3 text-end"><a href="{{ url_for('vehiculos.detalle', id_fact=r.id_fact) }}" class="btn btn-sm btn-link">Ver</a></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="text-muted text-center py-4 mb-0">No hay altas manuales.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

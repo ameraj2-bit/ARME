@@ -1,0 +1,1 @@
+"""Dimensiones del data warehouse."""

@@ -1,0 +1,331 @@
+:root {
+    --vs-navy: #1a3a5c;
+    --vs-green: #28a745;
+    --vs-bg: #f8f9fa;
+    --sidebar-width: 260px;
+}
+
+body.dw-app {
+    background-color: var(--vs-bg);
+    min-height: 100vh;
+}
+
+.dw-topbar {
+    background-color: var(--vs-navy);
+    z-index: 1030;
+}
+
+.dw-topbar .navbar-brand,
+.dw-topbar .nav-link {
+    color: #fff !important;
+}
+
+.dw-topbar .nav-link:hover {
+    color: rgba(255, 255, 255, 0.85) !important;
+}
+
+.dw-layout {
+    display: flex;
+    min-height: calc(100vh - 56px - 48px);
+}
+
+.dw-sidebar {
+    width: var(--sidebar-width);
+    min-width: var(--sidebar-width);
+    background-color: var(--vs-navy);
+    color: #fff;
+    padding: 1rem 0;
+    flex-shrink: 0;
+}
+
+.dw-sidebar .nav-section {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: rgba(255, 255, 255, 0.5);
+    padding: 0.75rem 1.25rem 0.35rem;
+    margin-top: 0.5rem;
+}
+
+.dw-sidebar .nav-link {
+    color: rgba(255, 255, 255, 0.9);
+    padding: 0.55rem 1.25rem;
+    border-left: 3px solid transparent;
+    border-radius: 0;
+    font-size: 0.9rem;
+}
+
+.dw-sidebar .nav-link:hover {
+    background: rgba(255, 255, 255, 0.08);
+    color: #fff;
+}
+
+.dw-sidebar .nav-link.active {
+    background-color: var(--vs-green);
+    border-left-color: var(--vs-green);
+    color: #fff;
+    font-weight: 600;
+}
+
+.dw-sidebar .nav-link.active:hover {
+    background-color: #218838;
+    color: #fff;
+}
+
+.dw-sidebar .nav-link i {
+    width: 1.35rem;
+    margin-right: 0.5rem;
+}
+
+.dw-sidebar-offcanvas {
+    background-color: var(--vs-navy);
+    color: #fff;
+    width: var(--sidebar-width);
+}
+
+.dw-sidebar-offcanvas .nav-link {
+    color: rgba(255, 255, 255, 0.9);
+    padding: 0.55rem 1.25rem;
+    border-left: 3px solid transparent;
+}
+
+.dw-sidebar-offcanvas .nav-link.active {
+    background-color: var(--vs-green);
+    border-left-color: var(--vs-green);
+    color: #fff;
+    font-weight: 600;
+}
+
+.pagination .page-item.active .page-link {
+    background-color: var(--vs-green);
+    border-color: var(--vs-green);
+}
+
+.dw-main {
+    flex: 1;
+    padding: 1.5rem 2rem;
+    overflow-x: auto;
+}
+
+.dw-page-title {
+    color: var(--vs-navy);
+    font-weight: 700;
+}
+
+.dw-card-stat {
+    border: none;
+    border-radius: 0.5rem;
+    box-shadow: 0 0.125rem 0.35rem rgba(26, 58, 92, 0.08);
+    transition: transform 0.15s ease;
+}
+
+.dw-card-stat:hover {
+    transform: translateY(-2px);
+}
+
+.dw-card-stat .stat-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 0.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.35rem;
+}
+
+.dw-card-stat .stat-icon.bg-navy {
+    background: rgba(26, 58, 92, 0.12);
+    color: var(--vs-navy);
+}
+
+.dw-card-stat .stat-icon.bg-green {
+    background: rgba(40, 167, 69, 0.15);
+    color: var(--vs-green);
+}
+
+.dw-table-wrap {
+    border-radius: 0.5rem;
+    overflow: hidden;
+    box-shadow: 0 0.125rem 0.35rem rgba(26, 58, 92, 0.08);
+    background: #fff;
+}
+
+.dw-table thead th {
+    background-color: var(--vs-navy) !important;
+    color: #fff !important;
+    border: none;
+    font-weight: 600;
+    font-size: 0.85rem;
+    white-space: nowrap;
+}
+
+.dw-table tbody td {
+    font-size: 0.9rem;
+    vertical-align: middle;
+}
+
+.btn-vs-primary {
+    background-color: var(--vs-green);
+    border-color: var(--vs-green);
+    color: #fff;
+}
+
+.btn-vs-primary:hover {
+    background-color: #218838;
+    border-color: #1e7e34;
+    color: #fff;
+}
+
+.dw-hub-card {
+    border: none;
+    border-radius: 0.5rem;
+    box-shadow: 0 0.125rem 0.35rem rgba(26, 58, 92, 0.08);
+    transition: box-shadow 0.15s ease, transform 0.15s ease;
+    height: 100%;
+}
+
+.dw-hub-card:hover {
+    box-shadow: 0 0.35rem 0.75rem rgba(26, 58, 92, 0.12);
+    transform: translateY(-2px);
+}
+
+.dw-hub-card .card-icon {
+    font-size: 2rem;
+    color: var(--vs-navy);
+}
+
+/* Catálogo — estilo alineado al dashboard */
+.dw-catalog-hero {
+    background: linear-gradient(135deg, var(--vs-navy) 0%, #234a6e 100%);
+    border-radius: 0.5rem;
+    color: #fff;
+    padding: 1.75rem 2rem;
+    box-shadow: 0 0.25rem 0.75rem rgba(26, 58, 92, 0.2);
+}
+
+.dw-catalog-hero .hero-icon {
+    width: 56px;
+    height: 56px;
+    border-radius: 0.5rem;
+    background: rgba(40, 167, 69, 0.25);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.75rem;
+    color: #9ef0b0;
+}
+
+.dw-catalog-stat {
+    border: none;
+    border-radius: 0.5rem;
+    box-shadow: 0 0.125rem 0.35rem rgba(26, 58, 92, 0.08);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+    height: 100%;
+    text-decoration: none;
+    color: inherit;
+    display: block;
+}
+
+.dw-catalog-stat:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 0.35rem 0.85rem rgba(26, 58, 92, 0.14);
+    color: inherit;
+}
+
+.dw-catalog-stat .stat-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 0.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+    flex-shrink: 0;
+}
+
+.dw-catalog-tile {
+    border: none;
+    border-radius: 0.5rem;
+    box-shadow: 0 0.125rem 0.35rem rgba(26, 58, 92, 0.08);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+    overflow: hidden;
+    height: 100%;
+}
+
+.dw-catalog-tile:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 0.4rem 1rem rgba(26, 58, 92, 0.15);
+}
+
+.dw-catalog-tile .tile-accent {
+    height: 4px;
+    background: linear-gradient(90deg, var(--vs-green), #3dd96a);
+}
+
+.dw-catalog-tile .tile-icon-wrap {
+    width: 52px;
+    height: 52px;
+    border-radius: 0.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    margin: 0 auto 1rem;
+}
+
+.dw-catalog-tile .tile-icon-wrap.icon-navy {
+    background: rgba(26, 58, 92, 0.1);
+    color: var(--vs-navy);
+}
+
+.dw-catalog-tile .tile-icon-wrap.icon-green {
+    background: rgba(40, 167, 69, 0.15);
+    color: var(--vs-green);
+}
+
+.dw-catalog-list-header .header-icon {
+    width: 52px;
+    height: 52px;
+    border-radius: 0.5rem;
+    background: rgba(40, 167, 69, 0.15);
+    color: var(--vs-green);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+}
+
+.dw-info-panel {
+    border: none;
+    border-radius: 0.5rem;
+    box-shadow: 0 0.125rem 0.35rem rgba(26, 58, 92, 0.08);
+    border-left: 4px solid var(--vs-green);
+}
+
+.dw-form-card {
+    border: none;
+    border-radius: 0.5rem;
+    box-shadow: 0 0.125rem 0.35rem rgba(26, 58, 92, 0.08);
+}
+
+.dw-footer {
+    background-color: var(--vs-navy);
+    color: rgba(255, 255, 255, 0.85);
+    font-size: 0.85rem;
+    padding: 0.75rem 1.5rem;
+}
+
+@media (max-width: 991.98px) {
+    .dw-layout {
+        flex-direction: column;
+    }
+
+    .dw-sidebar {
+        width: 100%;
+        min-width: 100%;
+    }
+
+    .dw-main {
+        padding: 1rem;
+    }
+}

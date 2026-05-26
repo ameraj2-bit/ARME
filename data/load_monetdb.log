@@ -1,0 +1,73 @@
+Paso 3-4: carga Parquet -> MonetDB (dimensiones + hechos)
+  Aplicando DDL...
+  [OK] DDL aplicado (staging -> dimensiones -> hechos -> FK)
+  Limpiando tablas...
+  electric_vehicles: 280833 filas a cargar
+  Cargando stg_electric_vehicles (280833 filas, lotes de 5000)...
+    staging: 5000/280833 (1%)
+    staging: 10000/280833 (3%)
+    staging: 15000/280833 (5%)
+    staging: 20000/280833 (7%)
+    staging: 25000/280833 (8%)
+    staging: 30000/280833 (10%)
+    staging: 35000/280833 (12%)
+    staging: 40000/280833 (14%)
+    staging: 45000/280833 (16%)
+    staging: 50000/280833 (17%)
+    staging: 55000/280833 (19%)
+    staging: 60000/280833 (21%)
+    staging: 65000/280833 (23%)
+    staging: 70000/280833 (24%)
+    staging: 75000/280833 (26%)
+    staging: 80000/280833 (28%)
+    staging: 85000/280833 (30%)
+    staging: 90000/280833 (32%)
+    staging: 95000/280833 (33%)
+    staging: 100000/280833 (35%)
+    staging: 105000/280833 (37%)
+    staging: 110000/280833 (39%)
+    staging: 115000/280833 (40%)
+    staging: 120000/280833 (42%)
+    staging: 125000/280833 (44%)
+    staging: 130000/280833 (46%)
+    staging: 135000/280833 (48%)
+    staging: 140000/280833 (49%)
+    staging: 145000/280833 (51%)
+    staging: 150000/280833 (53%)
+    staging: 155000/280833 (55%)
+    staging: 160000/280833 (56%)
+    staging: 165000/280833 (58%)
+    staging: 170000/280833 (60%)
+    staging: 175000/280833 (62%)
+    staging: 180000/280833 (64%)
+    staging: 185000/280833 (65%)
+    staging: 190000/280833 (67%)
+    staging: 195000/280833 (69%)
+    staging: 200000/280833 (71%)
+    staging: 205000/280833 (72%)
+    staging: 210000/280833 (74%)
+    staging: 215000/280833 (76%)
+    staging: 220000/280833 (78%)
+    staging: 225000/280833 (80%)
+    staging: 230000/280833 (81%)
+    staging: 235000/280833 (83%)
+    staging: 240000/280833 (85%)
+    staging: 245000/280833 (87%)
+    staging: 250000/280833 (89%)
+    staging: 255000/280833 (90%)
+    staging: 260000/280833 (92%)
+    staging: 265000/280833 (94%)
+    staging: 270000/280833 (96%)
+    staging: 275000/280833 (97%)
+    staging: 280000/280833 (99%)
+    staging: 280833/280833 (100%)
+  [OK] stg_electric_vehicles: 280833 filas
+  Construyendo dimensiones desde staging...
+  [OK] dimensiones desde staging: tiempo=23, ubicacion=4477, vehiculo=748, utility=77
+  [OK] catalogos: marca=47, modelo=187, tipo_ev=2, cafv=3
+  [OK] dimensiones catalogo (tipo_tramite, estado, inspector, propietario)
+  Cargando fact_flota_electrica (280833 filas)...
+    fact_flota: 5000/280833...
+    fact_flota: 10000/280833...
+    fact_flota: 15000/280833...
+    fact_flota: 20000/280833...

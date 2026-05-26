@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}EV-REG{% endblock %} | Registro de Vehículos Eléctricos</title>
+
+    <!-- Bootstrap 5 + Icons (local: evita "Tracking Prevention" de Edge con CDN + localhost) -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='vendor/bootstrap/css/bootstrap.min.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='vendor/bootstrap-icons/font/bootstrap-icons.min.css') }}">
+    <!-- Estilos propios -->
+    <link href="{{ url_for('static', filename='css/custom.css') }}" rel="stylesheet">
+</head>
+<body class="d-flex flex-column" style="height:100vh; overflow:hidden;">
+
+    <!-- ── BARRA SUPERIOR ─────────────────────────────────────────── -->
+    <header id="topbar" class="d-flex align-items-center px-3 shadow-sm flex-shrink-0">
+        <div class="d-flex align-items-center gap-2">
+            <!-- Logo / ícono -->
+            <div class="rounded-circle bg-white d-flex align-items-center justify-content-center"
+                 style="width:38px; height:38px;">
+                <i class="bi bi-ev-station-fill text-success fs-5"></i>
+            </div>
+            <div>
+                <div class="brand-name">EV-REG</div>
+                <div class="brand-sub">Departamento de Registro de Vehículos Eléctricos</div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ── CUERPO: SIDEBAR + CONTENIDO ───────────────────────────── -->
+    <div id="layout-body-row" class="d-flex flex-grow-1" style="overflow:hidden;">
+
+        <!-- MENÚ LATERAL -->
+        <nav id="sidebar" class="d-flex flex-column py-3 px-2">
+            <ul class="nav flex-column gap-1">
+
+                <li class="nav-item">
+                    <a href="{{ url_for('index') }}"
+                       class="nav-link {% if active_page == 'dashboard' %}active{% endif %}">
+                        <i class="bi bi-speedometer2"></i> Dashboard
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a href="{{ url_for('vehiculos_lista') }}"
+                       class="nav-link {% if active_page == 'vehiculos' %}active{% endif %}">
+                        <i class="bi bi-car-front-fill"></i> Vehículos
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a href="{{ url_for('propietarios_lista') }}"
+                       class="nav-link {% if active_page == 'propietarios' %}active{% endif %}">
+                        <i class="bi bi-people-fill"></i> Propietarios
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a id="nav-tramites-link"
+                       href="{{ url_for('tramites_lista') }}"
+                       class="nav-link {% if active_page == 'tramites' %}active{% endif %}">
+                        <i class="bi bi-file-earmark-text-fill" aria-hidden="true"></i> Trámites
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a href="{{ url_for('catalogos_index') }}"
+                       class="nav-link {% if active_page == 'catalogos' %}active{% endif %}">
+                        <i class="bi bi-journal-bookmark-fill"></i> Catálogos
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a href="{{ url_for('consultas_buscar') }}"
+                       class="nav-link {% if active_page == 'consultas' %}active{% endif %}">
+                        <i class="bi bi-search"></i> Consultas
+                    </a>
+                </li>
+
+            </ul>
+
+            <!-- Separador inferior -->
+            <div class="mt-auto px-2 pb-1">
+                <hr style="border-color: rgba(255,255,255,0.2);">
+                <small class="text-white-50">v1.0.0</small>
+            </div>
+        </nav>
+
+        <!-- ÁREA DE CONTENIDO PRINCIPAL -->
+        <main id="main-content" class="p-4 flex-grow-1" style="overflow-y:auto;">
+
+            <!-- Alertas flash -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                            <i class="bi {% if category == 'success' %}bi-check-circle-fill{% else %}bi-exclamation-triangle-fill{% endif %} me-2"></i>
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <!-- Contenido de cada página -->
+            {% block content %}{% endblock %}
+
+        </main>
+    </div>
+
+    <script src="{{ url_for('static', filename='vendor/bootstrap/js/bootstrap.bundle.min.js') }}"></script>
+    <script>
+    /* Si una extensión hace preventDefault() antes, el <a> no navega. Aquí forzamos la URL sin salir
+       aunque defaultPrevented ya sea true (no usar "if (e.defaultPrevented) return"). */
+    function evregSetupTramitesNav() {
+        var fallback = "{{ url_for('tramites_lista') }}";
+        var a = document.getElementById("nav-tramites-link");
+        if (!a) return;
+        a.addEventListener("click", function (e) {
+            if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+            if (e.button !== 0) return;
+            var raw = (a.getAttribute("href") || "").trim();
+            if (!raw || raw === "#") raw = fallback;
+            var dest;
+            try {
+                dest = new URL(raw, window.location.href).href;
+            } catch (err) {
+                dest = raw;
+            }
+            e.preventDefault();
+            e.stopPropagation();
+            window.location.assign(dest);
+        });
+    }
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", evregSetupTramitesNav);
+    } else {
+        evregSetupTramitesNav();
+    }
+    </script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

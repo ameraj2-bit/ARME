@@ -1,0 +1,115 @@
+{% extends "dw/base_dw.html" %}
+{% block title %}Administración · VoltService DW{% endblock %}
+{% block content %}
+<div class="mb-4">
+    <h1 class="dw-page-title h3 mb-1">Administración</h1>
+    <p class="text-muted mb-0">Generación masiva de datos de prueba para la flota eléctrica</p>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <div class="card dw-card-stat h-100 border-0">
+            <div class="card-body d-flex align-items-center gap-3">
+                <div class="stat-icon bg-navy"><i class="bi bi-database"></i></div>
+                <div>
+                    <p class="text-muted small mb-0">Total en flota</p>
+                    <h2 class="mb-0 fw-bold text-dark">{{ stats.total | default(0) }}</h2>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="card dw-card-stat h-100 border-0">
+            <div class="card-body d-flex align-items-center gap-3">
+                <div class="stat-icon bg-green"><i class="bi bi-cloud-download"></i></div>
+                <div>
+                    <p class="text-muted small mb-0">Carga inicial (ETL)</p>
+                    <h2 class="mb-0 fw-bold text-dark">{{ stats.etl | default(0) }}</h2>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="card dw-card-stat h-100 border-0">
+            <div class="card-body d-flex align-items-center gap-3">
+                <div class="stat-icon bg-navy"><i class="bi bi-cpu"></i></div>
+                <div>
+                    <p class="text-muted small mb-0">Generados (sintético)</p>
+                    <h2 class="mb-0 fw-bold text-dark">{{ stats.sintetico | default(0) }}</h2>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="card dw-card-stat h-100 border-0">
+            <div class="card-body d-flex align-items-center gap-3">
+                <div class="stat-icon bg-green"><i class="bi bi-pencil"></i></div>
+                <div>
+                    <p class="text-muted small mb-0">Altas manuales</p>
+                    <h2 class="mb-0 fw-bold text-dark">{{ stats.manual | default(0) }}</h2>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white border-bottom py-3">
+                <h2 class="h6 mb-0 fw-semibold text-dark">
+                    <i class="bi bi-plus-circle me-2 text-success"></i>Generar registros
+                </h2>
+            </div>
+            <div class="card-body">
+                <p class="small text-muted">
+                    Inserta filas en <code>fact_flota_electrica</code> con VIN prefijo <strong>SYN</strong> y
+                    <code>origen=sintetico</code>, usando los catálogos ya cargados.
+                </p>
+                <form method="post" action="{{ url_for('administracion_generar') }}"
+                      onsubmit="return confirm('¿Generar los registros? Puede tardar muchos minutos. No cierres la ventana.');">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold" for="cantidad">Cantidad a generar</label>
+                        <input type="number" class="form-control form-control-lg" id="cantidad" name="cantidad"
+                               value="10000" min="1" max="{{ max_generate }}" step="1" required>
+                        <div class="form-text">Máximo {{ max_generate }} por operación. 100 000 puede tardar ~30 min o más.</div>
+                    </div>
+                    <button type="submit" class="btn btn-vs-primary w-100 py-2">
+                        <i class="bi bi-lightning-charge me-1"></i> Generar en MonetDB
+                    </button>
+                </form>
+                <p class="small text-muted mt-3 mb-0">
+                    <i class="bi bi-clock me-1"></i>
+                    Tiempo orientativo: 10 000 ≈ varios minutos; 100 000 ≈ 20–40 min (según la PC). No cierres el navegador.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm h-100 border-danger border-opacity-25">
+            <div class="card-header bg-white border-bottom py-3">
+                <h2 class="h6 mb-0 fw-semibold text-dark">
+                    <i class="bi bi-trash me-2 text-danger"></i>Eliminar solo generados
+                </h2>
+            </div>
+            <div class="card-body">
+                <p class="small text-muted">
+                    Borra únicamente registros con <code>origen = sintetico</code> ({{ stats.sintetico | default(0) }} ahora).
+                    Los ~{{ stats.etl | default(0) }} del ETL y las altas manuales <strong>no</strong> se tocan.
+                </p>
+                <form method="post" action="{{ url_for('administracion_eliminar_sinteticos') }}"
+                      onsubmit="return confirm('¿Eliminar TODOS los registros sintéticos? Esta acción no se puede deshacer.');">
+                    <button type="submit" class="btn btn-outline-danger w-100 py-2"
+                            {% if not stats.sintetico %}disabled{% endif %}>
+                        <i class="bi bi-trash me-1"></i> Eliminar registros sintéticos
+                    </button>
+                </form>
+                <a href="{{ url_for('fact_lista', slug='flota') }}" class="btn btn-outline-secondary w-100 mt-2">
+                    <i class="bi bi-ev-station me-1"></i> Ver flota
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
