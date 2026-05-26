@@ -1,7 +1,40 @@
+# Entorno y Python
 .env
 __pycache__/
 *.pyc
+*.py[codz]
+*$py.class
+
+# Entornos virtuales
 .venv/
 venv/
+env/
+ENV/
+
+# Datos y archivos pesados
 data/raw/*.json
 data/parquet/*.parquet
+*.parquet
+*.log
+*.err
+
+# Bases locales y temporales
+db.sqlite3
+db.sqlite3-journal
+
+# Cache y pruebas
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+
+# Jupyter
+.ipynb_checkpoints
+
+# VS Code
+.vscode/
+
+# Flask
+instance/
+.webassets-cache
